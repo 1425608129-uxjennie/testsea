@@ -1,0 +1,5122 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- PWA 全屏配置（关键！） -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="深海终端">
+<meta name="theme-color" content="#aad4f5">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23035c7c'/%3E%3Ctext x='50' y='68' font-size='50' text-anchor='middle' fill='white' font-family='system-ui'%3E🌊%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22深海终端%22,%22short_name%22:%22深海%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22theme_color%22:%22%23aad4f5%22,%22background_color%22:%22%23aad4f5%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23035c7c'/%3E%3Ctext x='50' y='68' font-size='50' text-anchor='middle' fill='white' font-family='system-ui'%3E🌊%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22any%22,%22type%22:%22image/svg+xml%22}]}">
+  <title>深海终端 · 浅海琉璃</title>
+  <style>
+ * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  font-family: system-ui, -apple-system, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #b3d9ff;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* 主容器：模拟全屏手机，无边框 */
+.phone {
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+  max-height: 100vh;
+  background: linear-gradient(145deg, #c6e9ff 0%, #aad4f5 40%, #d9f0ff 100%);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 安全区域顶部适配灵动岛 */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.app-screen {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}
+
+.pages-container {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  transition: transform 0.3s ease-out;
+  transform: translateX(0%);
+}
+
+.page {
+  width: 50%;
+  height: 100%;
+  overflow-y: auto;
+  padding: env(safe-area-inset-top, 0px) 16px 12px 16px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.page::-webkit-scrollbar {
+  display: none;
+}
+
+/* 时钟区域 */
+.clock-section {
+  flex: 0 0 33.33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  margin-bottom: 12px;
+  padding-top: env(safe-area-inset-top, 12px);
+  padding-bottom: 10px;
+}
+
+.time-display {
+  font-size: 58px;
+  font-weight: 300;
+  color: #035c7c;
+  text-shadow: 0 0 20px #b3e4ff, 0 4px 10px #ffffff90;
+  letter-spacing: 4px;
+}
+
+.date-display {
+  font-size: 16px;
+  color: #1a6f8f;
+  margin-top: 6px;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+
+.wave-decoration {
+  margin-top: 10px;
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #3fa2d0, #ffffff, #3fa2d0, transparent);
+}
+
+/* 日历区域 */
+.calendar-section {
+  flex: 0 0 33.33%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: env(safe-area-inset-top, 12px);
+  padding-bottom: 10px;
+  padding-left: 4px;
+  padding-right: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  margin-bottom: 12px;
+}
+
+.cal-month-year {
+  font-size: 22px;
+  font-weight: 500;
+  color: #035c7c;
+  margin-bottom: 12px;
+  text-align: center;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 6px #cce7ff;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  color: #2a7f9c;
+  font-size: 13px;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px 2px;
+}
+
+.cal-day {
+  text-align: center;
+  font-size: 14px;
+  padding: 4px 0;
+  color: #145c78;
+  border-radius: 20px;
+  font-weight: 400;
+}
+
+.cal-day.today {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 10px #8fd6ff;
+  font-weight: 600;
+  color: #01415e;
+}
+
+/* APP 网格 */
+.app-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 8px;
+  align-content: start;
+  padding: 8px 0 16px;
+}
+
+.app-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.app-item:active {
+  transform: scale(0.94);
+}
+
+.app-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  box-shadow: 0 6px 18px rgba(0, 40, 70, 0.1), 0 0 0 1.5px rgba(255, 255, 255, 0.6) inset;
+  margin-bottom: 6px;
+  color: #035c7c;
+  text-shadow: 0 1px 4px white;
+  border: 0.5px solid rgba(255, 255, 255, 0.7);
+}
+
+.app-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #035c7c;
+  text-shadow: 0 1px 6px #ffffffd0;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+
+/* 底部导航 */
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 0.8px solid rgba(255, 255, 255, 0.7);
+  padding: 8px 16px;
+  padding: 8px 16px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  box-shadow: 0 -5px 20px rgba(0, 50, 80, 0.05);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #1e6f8f;
+  font-size: 12px;
+  transition: all 0.15s;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 30px;
+  min-width: 64px;
+}
+
+.nav-item.active {
+  color: #035c7c;
+  text-shadow: 0 0 8px #b0e6ff;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(4px);
+}
+
+.nav-icon {
+  font-size: 22px;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 2px 4px #cce4f0);
+}
+
+.nav-label {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.nav-slogan {
+  font-size: 9px;
+  opacity: 0.75;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+/* 页面指示器 */
+.page-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0 4px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 10px;
+  background: #7fb7d0;
+  transition: 0.2s;
+}
+
+.dot.active {
+  width: 22px;
+  background: #ffffff;
+  box-shadow: 0 0 10px #b0e6ff;
+}
+
+/* 详情覆盖层 */
+.detail-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(200, 230, 250, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 100;
+  border-radius: 44px;
+  padding: 24px;
+}
+
+.detail-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.detail-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  width: 100%;
+  max-width: 300px;
+  border-radius: 48px;
+  padding: 32px 20px 28px;
+  box-shadow: 0 25px 40px rgba(0, 40, 70, 0.15), 0 0 0 2px #ffffff inset;
+  text-align: center;
+  color: #035c7c;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.detail-icon {
+  font-size: 56px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  width: 90px;
+  height: 90px;
+  line-height: 90px;
+  text-align: center;
+  border-radius: 30px;
+  margin: 0 auto 18px;
+  box-shadow: 0 8px 20px rgba(0, 40, 70, 0.1), 0 0 0 2px white inset;
+  color: #035c7c;
+}
+
+.detail-name {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+  color: #01415e;
+}
+
+.detail-desc {
+  font-size: 16px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  padding: 0 8px;
+  color: #1f6f8f;
+}
+
+.detail-status {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(4px);
+  padding: 12px 16px;
+  border-radius: 60px;
+  font-size: 17px;
+  color: #01415e;
+  font-weight: 500;
+  display: inline-block;
+  box-shadow: inset 0 1px 3px white, 0 4px 8px rgba(0,0,0,0.05);
+}
+
+.detail-hint {
+  margin-top: 16px;
+  font-size: 13px;
+  opacity: 0.7;
+  color: #1a6f8f;
+}
+
+.skip-toggle {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.skip-toggle label {
+  font-size: 14px;
+  color: #01415e;
+  font-weight: 500;
+}
+
+.skip-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #3fa2d0;
+}
+
+/* 锚点设置面板 */
+.settings-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(200, 230, 250, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 200;
+  border-radius: 0;
+  padding-top: max(52px, env(safe-area-inset-top, 20px));
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  overflow-y: auto;
+}
+
+.settings-panel.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 0 8px;
+}
+
+.settings-header h2 {
+  color: #035c7c;
+  font-size: 24px;
+  font-weight: 500;
+  text-shadow: 0 2px 8px #b3e4ff;
+}
+
+.close-settings {
+  background: rgba(255,255,255,0.4);
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 30px;
+  font-size: 24px;
+  color: #035c7c;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 10px rgba(0,40,70,0.1);
+  cursor: pointer;
+}
+
+.settings-section {
+  background: rgba(255,255,255,0.4);
+  backdrop-filter: blur(8px);
+  border-radius: 28px;
+  padding: 20px 18px;
+  margin-bottom: 20px;
+  border: 0.5px solid rgba(255,255,255,0.6);
+}
+
+.settings-section h3 {
+  color: #01415e;
+  font-size: 16px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  color: #035c7c;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.form-group input, .form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 22px;
+  font-size: 14px;
+  color: #01415e;
+  outline: none;
+  backdrop-filter: blur(4px);
+}
+
+.form-group input:focus, .form-group textarea:focus {
+  border-color: #3fa2d0;
+  box-shadow: 0 0 0 3px rgba(63,162,208,0.2);
+}
+
+.range-value {
+  display: inline-block;
+  margin-left: 12px;
+  color: #035c7c;
+  font-weight: 600;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #3fa2d0;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.settings-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 40px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(8px);
+  color: #01415e;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 4px 10px rgba(0,40,70,0.1);
+  cursor: pointer;
+  border: 0.5px solid rgba(255,255,255,0.8);
+  transition: 0.15s;
+}
+
+.settings-btn.primary {
+  background: #3fa2d0;
+  color: white;
+  box-shadow: 0 6px 14px #3fa2d080;
+}
+
+.settings-btn:active {
+  transform: scale(0.97);
+}
+
+.note-placeholder {
+  color: #1a6f8f;
+  font-size: 13px;
+  padding: 8px 0;
+  font-style: italic;
+}
+
+/* 深潜档案面板 */
+.profile-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #b3e0ff80 0%, #7fc9e680 50%, #d4f0ff80 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 200;
+  border-radius: 0;
+  padding-top: max(52px, env(safe-area-inset-top, 20px));
+  padding-left: 12px;
+  padding-right: 12px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  overflow-y: auto;
+}
+
+.profile-panel.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 8px;
+}
+
+.profile-header h2 {
+  color: #035c7c;
+  font-size: 22px;
+  font-weight: 500;
+  text-shadow: 0 2px 12px #d4f0ff;
+}
+
+.close-profile {
+  background: rgba(255,255,255,0.5);
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 30px;
+  font-size: 24px;
+  color: #035c7c;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px #7fc9e660;
+  cursor: pointer;
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 0 6px;
+}
+
+.profile-tab {
+  flex: 1;
+  padding: 12px 0;
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(8px);
+  border-radius: 40px;
+  text-align: center;
+  color: #035c7c;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 4px 10px #7fc9e640;
+  transition: 0.15s;
+}
+
+.profile-tab.active {
+  background: rgba(255,255,255,0.7);
+  box-shadow: 0 0 18px #a3dfff;
+  border-color: white;
+}
+
+.profile-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 4px 16px;
+}
+
+.profile-page {
+  display: none;
+}
+
+.profile-page.active {
+  display: block;
+}
+
+.profile-card {
+  background: rgba(255,255,255,0.4);
+  backdrop-filter: blur(10px);
+  border-radius: 32px;
+  padding: 20px 18px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: 0 8px 20px #7fc9e640;
+}
+
+.profile-card h3 {
+  color: #01415e;
+  font-size: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar-upload {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.avatar-preview {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  border: 2px solid white;
+  box-shadow: 0 4px 12px #7fc9e6;
+  color: #035c7c;
+  background-size: cover;
+  background-position: center;
+}
+
+.avatar-upload input {
+  flex: 1;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid white;
+  border-radius: 30px;
+  font-size: 13px;
+  color: #01415e;
+}
+
+.profile-field {
+  margin-bottom: 14px;
+}
+
+.profile-field label {
+  display: block;
+  color: #035c7c;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.profile-field input, .profile-field select, .profile-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 24px;
+  font-size: 14px;
+  color: #01415e;
+  outline: none;
+  backdrop-filter: blur(4px);
+}
+
+.profile-field textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.profile-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 12px;
+  color: #035c7c;
+  opacity: 0.7;
+}
+
+.profile-divider span {
+  font-size: 13px;
+}
+
+.profile-divider .line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7fc9e6, transparent);
+}
+
+.add-profile-btn {
+  width: 100%;
+  padding: 14px;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed #7fc9e6;
+  border-radius: 40px;
+  color: #035c7c;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px #7fc9e640;
+  margin-top: 12px;
+  transition: 0.15s;
+}
+
+.add-profile-btn:active {
+  background: rgba(255,255,255,0.8);
+}
+
+/* 记忆海面板 */
+.memory-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #b3d9ff80 0%, #7fc9e680 50%, #d4f0ff80 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 200;
+  border-radius: 0;
+  padding-top: max(52px, env(safe-area-inset-top, 20px));
+  padding-left: 12px;
+  padding-right: 12px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  overflow-y: auto;
+}
+
+.memory-panel.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.memory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 8px;
+}
+
+.memory-header h2 {
+  color: #035c7c;
+  font-size: 22px;
+  font-weight: 500;
+  text-shadow: 0 2px 12px #d4f0ff;
+}
+
+.close-memory {
+  background: rgba(255,255,255,0.5);
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 30px;
+  font-size: 24px;
+  color: #035c7c;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px #7fc9e660;
+  cursor: pointer;
+}
+
+.memory-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 4px 16px;
+}
+
+.memory-card {
+  background: rgba(255,255,255,0.4);
+  backdrop-filter: blur(10px);
+  border-radius: 32px;
+  padding: 20px 18px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: 0 8px 20px #7fc9e640;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.memory-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px #7fc9e650;
+}
+
+.memory-card-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #b3e4ff;
+  background-size: cover;
+  border: 3px solid white;
+  box-shadow: 0 4px 12px #7fc9e6;
+  flex-shrink: 0;
+}
+
+.memory-card-info {
+  flex: 1;
+}
+
+.memory-card-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #01415e;
+  margin-bottom: 4px;
+}
+
+.memory-card-last {
+  font-size: 14px;
+  color: #1a6f8f;
+  opacity: 0.8;
+}
+
+.memory-empty {
+  text-align: center;
+  padding: 40px;
+  color: #1a6f8f;
+  opacity: 0.7;
+  font-size: 16px;
+}
+
+/* 记忆详情面板 */
+.memory-detail-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #c6e9ff 0%, #aad4f5 40%, #d9f0ff 100%);
+  backdrop-filter: blur(0);
+  z-index: 250;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  overflow: hidden;
+}
+
+.memory-detail-panel.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.memory-detail-header {
+  padding: env(safe-area-inset-top) 16px 8px 16px;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back-to-memory {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #035c7c;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.memory-detail-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #01415e;
+  flex: 1;
+  text-align: center;
+}
+
+.edit-memory-btn {
+  background: rgba(255, 255, 255, 0.4);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 30px;
+  font-size: 20px;
+  color: #035c7c;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.memory-detail-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+}
+
+.memory-summary {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  border-radius: 24px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 10px rgba(0, 40, 70, 0.05);
+  color: #01415e;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.memory-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.memory-field {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.memory-field label {
+  display: block;
+  color: #035c7c;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.memory-field input, .memory-field textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #01415e;
+  outline: none;
+  backdrop-filter: blur(4px);
+}
+
+.memory-field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.memory-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.memory-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  color: #01415e;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 4px 10px rgba(0, 40, 70, 0.1);
+  cursor: pointer;
+  border: 0.5px solid rgba(255, 255, 255, 0.8);
+  transition: 0.15s;
+}
+
+.memory-btn.primary {
+  background: #7fc9e6;
+  color: white;
+  box-shadow: 0 6px 14px #7fc9e680;
+}
+
+.memory-btn:active {
+  transform: scale(0.97);
+}
+
+.favor-list {
+  margin-top: 12px;
+}
+
+.favor-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.favor-item input {
+  flex: 1;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid white;
+  border-radius: 30px;
+}
+
+.remove-favor {
+  background: rgba(255,255,255,0.6);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 30px;
+  font-size: 18px;
+  color: #035c7c;
+  cursor: pointer;
+}
+
+.speech-examples textarea {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+/* 聊天界面样式 */
+.chat-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #c6e9ff 0%, #aad4f5 40%, #d9f0ff 100%);
+  backdrop-filter: blur(0);
+  z-index: 250;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  overflow: hidden;
+}
+
+.chat-panel.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chat-header {
+  padding: env(safe-area-inset-top) 16px 8px 16px;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chat-back-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #035c7c;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.chat-header-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #01415e;
+}
+
+.chat-header-mood {
+  font-size: 12px;
+  color: #1a6f8f;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  margin-top: 2px;
+}
+
+.chat-header-right {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-theme-btn {
+  background: rgba(255, 255, 255, 0.4);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 30px;
+  font-size: 20px;
+  color: #035c7c;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-size: cover;
+  background-position: center;
+}
+
+.message-row {
+  display: flex;
+  gap: 8px;
+  max-width: 85%;
+}
+
+.message-row.self {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 1px solid white;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.message-bubble {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 12px 14px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 10px rgba(0, 40, 70, 0.05);
+  color: #01415e;
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.message-bubble.self-bubble {
+  background: #b3e4ff;
+  border-color: #8fd6ff;
+}
+
+.chat-input-area {
+  padding: 12px 16px 20px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-input-area input {
+  flex: 1;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 30px;
+  font-size: 14px;
+  color: #01415e;
+  outline: none;
+  backdrop-filter: blur(4px);
+}
+
+.chat-action-btn {
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 30px;
+  font-size: 22px;
+  color: #035c7c;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.chat-action-btn.primary {
+  background: #7fc9e6;
+  color: white;
+}
+
+.extras-panel {
+  position: absolute;
+  bottom: 80px;
+  left: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  border-radius: 40px;
+  padding: 20px;
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  border: 1px solid white;
+  box-shadow: 0 10px 30px rgba(0, 40, 70, 0.1);
+  z-index: 260;
+}
+
+.extras-panel.show {
+  display: grid;
+}
+
+.extra-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #035c7c;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.extra-icon {
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  border: 1px solid white;
+}
+
+.mood-detail-card {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: 36px;
+  padding: 24px 20px;
+  border: 2px solid white;
+  box-shadow: 0 20px 40px rgba(0, 60, 90, 0.2);
+  z-index: 300;
+  transform: translateY(-50%);
+  display: none;
+}
+
+.mood-detail-card.show {
+  display: block;
+}
+
+.mood-stats {
+  margin-bottom: 16px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: #01415e;
+  font-size: 14px;
+}
+
+.stat-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: #3fa2d0;
+}
+
+.mood-thought {
+  color: #035c7c;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 24px;
+  margin-bottom: 16px;
+}
+
+.mood-generate-btn {
+  width: 100%;
+  padding: 14px;
+  background: #7fc9e6;
+  border: none;
+  border-radius: 40px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px #7fc9e680;
+}
+
+.select-profile-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(180, 220, 250, 0.4);
+  backdrop-filter: blur(12px);
+  z-index: 280;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.select-profile-modal.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: 300px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  border-radius: 40px;
+  padding: 24px 20px;
+  border: 1px solid white;
+  box-shadow: 0 20px 40px rgba(0, 40, 70, 0.15);
+}
+
+.modal-title {
+  color: #01415e;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.profile-option {
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 30px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.profile-option.selected {
+  border-color: #3fa2d0;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.profile-option-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #b3e4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+}
+
+.profile-option-name {
+  color: #01415e;
+  font-weight: 500;
+}
+
+.modal-confirm-btn {
+  width: 100%;
+  padding: 14px;
+  background: #3fa2d0;
+  border: none;
+  border-radius: 40px;
+  color: white;
+  font-weight: 600;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.theme-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: 40px 40px 0 0;
+  padding: 24px 20px 30px;
+  z-index: 270;
+  transform: translateY(100%);
+  transition: transform 0.3s;
+  border-top: 1px solid white;
+}
+
+.theme-panel.show {
+  transform: translateY(0);
+}
+
+.theme-option {
+  margin-bottom: 20px;
+}
+
+.theme-option label {
+  color: #01415e;
+  font-weight: 500;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.bg-presets {
+  display: flex;
+  gap: 12px;
+}
+
+.bg-preset {
+  width: 50px;
+  height: 50px;
+  border-radius: 25px;
+  border: 2px solid white;
+  cursor: pointer;
+  background-size: cover;
+}
+
+.bubble-color-picker {
+  display: flex;
+  gap: 12px;
+}
+
+.color-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  border: 2px solid white;
+  cursor: pointer;
+}
+
+.contact-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 8px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  border-radius: 30px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+}
+
+.contact-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #b3e4ff;
+  background-size: cover;
+  border: 2px solid white;
+}
+
+.contact-info {
+  flex: 1;
+}
+
+.contact-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #01415e;
+}
+
+.contact-lastmsg {
+  font-size: 12px;
+  color: #1a6f8f;
+  margin-top: 4px;
+}
+
+
+ /* 心声关闭按钮 */ 
+.mood-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255,255,255,0.6);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  font-size: 18px;
+  color: #035c7c;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  z-index: 10;
+  }
+  #floatingBackBtn {
+  transition: opacity 0.2s;
+  }
+#floatingBackBtn:active {
+  cursor: grabbing;
+  opacity: 0.8;
+  }
+
+  /* 历史心声面板 */
+.mood-history-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border-radius: 40px 40px 0 0;
+  padding: 20px 16px 30px;
+  z-index: 280;
+  transform: translateY(100%);
+  transition: transform 0.3s;
+  border-top: 1px solid white;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+.mood-history-panel.show {
+  transform: translateY(0);
+}
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 0 8px;
+}
+.history-header h3 {
+  color: #01415e;
+  font-size: 18px;
+  font-weight: 600;
+}
+.close-history-btn {
+  background: rgba(255,255,255,0.5);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 30px;
+  font-size: 20px;
+  color: #035c7c;
+  cursor: pointer;
+}
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.history-item {
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px);
+  border-radius: 24px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255,255,255,0.7);
+}
+.history-time {
+  font-size: 11px;
+  color: #1a6f8f;
+  margin-bottom: 8px;
+}
+.history-mood {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #01415e;
+  margin-bottom: 8px;
+}
+.history-thought {
+  font-size: 14px;
+  color: #035c7c;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+.history-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #1a6f8f;
+}
+.history-empty {
+  text-align: center;
+  padding: 30px;
+  color: #1a6f8f;
+  opacity: 0.7;
+}
+
+
+
+/* 对海笺样式 */
+.diary-panel {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(145deg, #b3e0ff80 0%, #7fc9e680 50%, #d4f0ff80 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 220;
+  border-radius: 0;
+  padding-top: max(52px, env(safe-area-inset-top, 20px));
+  padding-left: 12px; padding-right: 12px; padding-bottom: 24px;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  overflow-y: auto;
+}
+.diary-panel.show { opacity: 1; pointer-events: auto; }
+
+.diary-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; padding: 0 8px;
+}
+.diary-header h2 { color: #035c7c; font-size: 22px; font-weight: 500; text-shadow: 0 2px 12px #d4f0ff; }
+.close-diary {
+  background: rgba(255,255,255,0.5); border: none; width: 44px; height: 44px;
+  border-radius: 30px; font-size: 24px; color: #035c7c; backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px #7fc9e660; cursor: pointer;
+}
+
+.diary-card {
+  background: rgba(255,255,255,0.4); backdrop-filter: blur(10px);
+  border-radius: 32px; padding: 20px 18px; border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: 0 8px 20px #7fc9e640; display: flex; align-items: center; gap: 16px;
+  cursor: pointer; transition: 0.15s;
+}
+.diary-card:active { transform: scale(0.98); background: rgba(255,255,255,0.6); }
+.diary-card-icon { font-size: 48px; }
+.diary-card-info { flex: 1; }
+.diary-card-title { font-size: 20px; font-weight: 600; color: #01415e; margin-bottom: 4px; }
+.diary-card-desc { font-size: 14px; color: #1a6f8f; }
+.diary-card-arrow { font-size: 24px; color: #035c7c; }
+
+/* 日记列表/编辑通用面板 */
+.diary-list-panel, .diary-edit-panel, .ta-select-panel {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(145deg, #c6e9ff 0%, #aad4f5 40%, #d9f0ff 100%);
+  backdrop-filter: blur(0); z-index: 230;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  overflow: hidden;
+}
+.diary-list-panel.show, .diary-edit-panel.show, .ta-select-panel.show {
+  opacity: 1; pointer-events: auto;
+}
+
+.diary-detail-header {
+  padding: env(safe-area-inset-top) 16px 8px 16px;
+  background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.diary-detail-header h3 { color: #01415e; font-size: 18px; font-weight: 600; flex: 1; text-align: center; }
+.back-from-diary, .back-from-edit, .back-from-ta-select, .back-from-ta-list, .back-from-ta-detail {
+  background: rgba(255,255,255,0.3); border: none; width: 40px; height: 40px;
+  border-radius: 30px; font-size: 24px; color: #035c7c; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.diary-add-btn, .diary-save-btn {
+  background: rgba(255,255,255,0.4); border: none; width: 40px; height: 40px;
+  border-radius: 30px; font-size: 20px; color: #035c7c; cursor: pointer;
+  backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+}
+
+.diary-list-content {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.diary-list-item {
+  background: rgba(255,255,255,0.5); backdrop-filter: blur(8px);
+  border-radius: 24px; padding: 16px 18px; border: 1px solid rgba(255,255,255,0.7);
+  cursor: pointer;
+}
+.diary-list-date { font-weight: 600; color: #01415e; margin-bottom: 8px; font-size: 16px; }
+.diary-list-preview { color: #035c7c; font-size: 14px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.diary-edit-content { flex: 1; overflow-y: auto; padding: 20px 16px; }
+.diary-date { color: #1a6f8f; font-size: 16px; margin-bottom: 16px; text-align: center; }
+#myDiaryTextarea {
+  width: 100%; min-height: 200px; background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.9); border-radius: 24px; padding: 16px;
+  font-size: 16px; color: #01415e; outline: none; backdrop-filter: blur(4px);
+  resize: vertical;
+}
+.diary-content-readonly {
+  background: rgba(255,255,255,0.6); backdrop-filter: blur(8px);
+  border-radius: 24px; padding: 20px; border: 1px solid rgba(255,255,255,0.7);
+  color: #01415e; font-size: 16px; line-height: 1.6; white-space: pre-wrap;
+}
+.diary-ai-actions { margin-top: 20px; display: flex; justify-content: center; }
+
+
+/* 浮标钟样式 */
+.focus-panel {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(145deg, #b3e0ff80 0%, #7fc9e680 50%, #d4f0ff80 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 240;
+  padding-top: max(52px, env(safe-area-inset-top, 20px));
+  padding-left: 16px; padding-right: 16px; padding-bottom: 24px;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  overflow-y: auto;
+}
+.focus-panel.show { opacity: 1; pointer-events: auto; }
+
+.focus-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.focus-header h2 { color: #035c7c; font-size: 22px; font-weight: 500; }
+.close-focus {
+  background: rgba(255,255,255,0.5); border: none; width: 44px; height: 44px;
+  border-radius: 30px; font-size: 24px; color: #035c7c; cursor: pointer;
+}
+
+.focus-content { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+.focus-section { background: rgba(255,255,255,0.3); backdrop-filter: blur(8px); border-radius: 24px; padding: 18px; }
+.focus-section h3 { color: #01415e; font-size: 16px; margin-bottom: 16px; }
+
+.focus-role-list { display: flex; flex-direction: column; gap: 10px; max-height: 200px; overflow-y: auto; }
+.focus-role-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  background: rgba(255,255,255,0.4); border-radius: 40px; border: 1px solid transparent;
+  cursor: pointer;
+}
+.focus-role-item.selected { border-color: #3fa2d0; background: rgba(255,255,255,0.7); }
+.focus-role-avatar-small {
+  width: 40px; height: 40px; border-radius: 50%; background: #b3e4ff;
+  background-size: cover; border: 2px solid white;
+}
+.focus-role-name-small { color: #01415e; font-weight: 500; }
+
+.focus-duration-options { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.focus-duration-btn {
+  padding: 12px 20px; background: rgba(255,255,255,0.5); border: 1px solid white;
+  border-radius: 40px; color: #01415e; font-weight: 600; font-size: 16px;
+  cursor: pointer; backdrop-filter: blur(4px); flex: 1; min-width: 80px;
+}
+.focus-duration-btn.active { background: #7fc9e6; color: white; }
+
+.focus-custom-duration { display: flex; gap: 10px; margin-bottom: 16px; }
+.focus-custom-duration input {
+  flex: 1; padding: 12px; background: rgba(255,255,255,0.7); border: 1px solid white;
+  border-radius: 30px; font-size: 16px;
+}
+.focus-custom-duration button {
+  padding: 12px 20px; background: #7fc9e6; border: none; border-radius: 30px;
+  color: white; font-weight: 600;
+}
+
+.focus-purpose label { color: #035c7c; font-size: 14px; margin-bottom: 8px; display: block; }
+.focus-purpose input {
+  width: 100%; padding: 14px; background: rgba(255,255,255,0.7); border: 1px solid white;
+  border-radius: 30px; font-size: 16px; color: #01415e;
+}
+
+.focus-start-btn {
+  padding: 18px; background: #3fa2d0; border: none; border-radius: 60px;
+  color: white; font-size: 18px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 6px 14px #3fa2d080; margin-top: auto;
+}
+
+/* 计时面板 */
+.focus-timer-panel {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 250; display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.focus-timer-panel.show { opacity: 1; pointer-events: auto; }
+
+.focus-timer-bg {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background-size: cover; background-position: center;
+  filter: brightness(0.7) blur(2px);
+  z-index: -1;
+}
+.focus-timer-content {
+  flex: 1; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 20px 40px;
+  background: rgba(0,0,0,0.2);
+}
+.focus-back-btn {
+  align-self: flex-start; background: rgba(255,255,255,0.3); backdrop-filter: blur(8px);
+  border: none; padding: 10px 20px; border-radius: 40px; color: white; font-size: 16px;
+  cursor: pointer; margin-bottom: 30px;
+}
+.focus-role-display { text-align: center; margin-bottom: 30px; }
+.focus-role-avatar {
+  width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 10px;
+  background-size: cover; border: 4px solid white; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  display: flex; align-items: center; justify-content: center; font-size: 50px;
+  background-color: #b3e4ff;
+}
+.focus-role-name { color: white; font-size: 24px; font-weight: 600; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+
+.focus-timer-display {
+  font-size: 80px; font-weight: 200; color: white; text-align: center;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.3); margin-bottom: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.focus-purpose-display {
+  color: rgba(255,255,255,0.9); text-align: center; font-size: 18px; margin-bottom: 40px;
+}
+.focus-timer-controls { display: flex; gap: 20px; justify-content: center; }
+.focus-control-btn {
+  padding: 16px 32px; border-radius: 60px; border: none; font-size: 18px; font-weight: 600;
+  cursor: pointer; background: rgba(255,255,255,0.3); backdrop-filter: blur(8px);
+  color: white; min-width: 120px;
+}
+.focus-control-btn#focusPauseBtn { background: rgba(63,162,208,0.8); }
+
+/* 完成面板 */
+.focus-complete-panel {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(180, 220, 250, 0.5); backdrop-filter: blur(16px);
+  z-index: 260; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  padding: 20px;
+}
+.focus-complete-panel.show { opacity: 1; pointer-events: auto; }
+
+.focus-complete-card {
+  background: rgba(255,255,255,0.8); backdrop-filter: blur(16px);
+  border-radius: 48px; padding: 32px 24px; width: 100%; max-width: 340px;
+  border: 1px solid white; box-shadow: 0 20px 40px rgba(0,40,70,0.15);
+  text-align: center;
+}
+.focus-complete-icon { font-size: 64px; margin-bottom: 16px; }
+.focus-complete-card h2 { color: #01415e; margin-bottom: 16px; }
+.focus-complete-duration { font-size: 18px; color: #035c7c; margin-bottom: 8px; }
+.focus-complete-purpose { color: #1a6f8f; margin-bottom: 20px; }
+.focus-ai-evaluation {
+  background: rgba(255,255,255,0.6); border-radius: 24px; padding: 20px;
+  margin-bottom: 24px; color: #01415e; line-height: 1.5;
+  min-height: 100px;
+}
+.focus-complete-btn {
+  width: 100%; padding: 16px; background: #3fa2d0; border: none; border-radius: 40px;
+  color: white; font-size: 18px; font-weight: 600; cursor: pointer;
+}
+.evaluation-loading { color: #1a6f8f; }
+
+
+  </style>
+
+</head>
+
+
+<body>
+<div class="phone">
+  <div class="safe-top"></div>
+
+  <!-- 主屏幕滑动区 -->
+  <div class="app-screen">
+    <div class="pages-container" id="pagesContainer">
+      <!-- 第一页：时钟 + 6个App -->
+      <div class="page" id="page1">
+        <div class="clock-section">
+          <div class="time-display" id="liveClock">--:--</div>
+          <div class="date-display" id="liveDate">----/--/--</div>
+          <div class="wave-decoration"></div>
+        </div>
+        <div class="app-grid" id="appGridPage1"></div>
+        <div class="page-indicator"><span class="dot active"></span><span class="dot"></span></div>
+      </div>
+      <!-- 第二页：日历 + 6个App -->
+      <div class="page" id="page2">
+        <div class="calendar-section">
+          <div class="cal-month-year" id="calMonthYear">4月 2026</div>
+          <div class="cal-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="cal-days" id="calDaysContainer"></div>
+        </div>
+        <div class="app-grid" id="appGridPage2"></div>
+        <div class="page-indicator"><span class="dot"></span><span class="dot active"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航栏 -->
+  <div class="bottom-nav">
+    <div class="nav-item" data-nav="anchor"><div class="nav-icon">⚓</div><div class="nav-label">锚点</div><div class="nav-slogan">稳住航线</div></div>
+    <div class="nav-item" data-nav="memory"><div class="nav-icon">🌊</div><div class="nav-label">记忆海</div><div class="nav-slogan">发光的珊瑚</div></div>
+    <div class="nav-item" data-nav="bulletin"><div class="nav-icon">📜</div><div class="nav-label">洋流公报</div><div class="nav-slogan">洋流消息</div></div>
+    <div class="nav-item" data-nav="profile"><div class="nav-icon">🐋</div><div class="nav-label">深潜档案</div><div class="nav-slogan">最深的海沟</div></div>
+  </div>
+
+  <!-- 详情卡片浮层（制作中提示） -->
+  <div class="detail-overlay" id="detailOverlay">
+    <div class="detail-card">
+      <div class="detail-icon" id="detailIcon">📱</div>
+      <div class="detail-name" id="detailName">声呐圈</div>
+      <div class="detail-desc" id="detailDesc">轻轻一声，我会从回声里游向你。</div>
+      <div class="detail-status">🌊 制作中 · 深海建造</div>
+      <div class="detail-hint">⏳ 1秒后自动返回 · 轻触关闭</div>
+      <div class="skip-toggle" id="skipToggleArea" style="display: none;">
+        <label for="skipSplashCheck">⚓ 跳过所有引导</label>
+        <input type="checkbox" id="skipSplashCheck">
+      </div>
+    </div>
+  </div>
+
+  <!-- 锚点设置面板 -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <h2>⚓ 锚点 · 航线配置</h2>
+      <button class="close-settings" id="closeSettingsBtn">✕</button>
+    </div>
+    <div class="settings-section">
+      <h3>🔗 全局 API 连接</h3>
+      <div class="form-group">
+        <label>API URL</label>
+        <input type="text" id="apiUrlInput" placeholder="https://api.example.com/v1/chat" value="">
+      </div>
+      <div class="form-group">
+        <label>密钥 Key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-xxxxxxxx" value="">
+      </div>
+      <div class="form-group">
+        <label>模型</label>
+        <input type="text" id="modelInput" placeholder="gpt-4 / claude-3 / deepseek" value="">
+      </div>
+    </div>
+    <div class="settings-section">
+      <h3>🌡️ 温度 · 发散程度</h3>
+      <div class="form-group">
+        <label>Temperature <span class="range-value" id="tempValue">1.0</span></label>
+        <input type="range" id="temperatureSlider" min="0" max="2" step="0.1" value="1.0">
+        <div style="display: flex; justify-content: space-between; margin-top: 6px; color: #1a6f8f; font-size: 12px;">
+          <span>❄️ 严谨</span>
+          <span>⚖️ 平衡</span>
+          <span>🔥 发散</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>调试信息</label>
+        <textarea id="debugInput" placeholder="（可选）调试用系统提示词" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="settings-section">
+     <h3>🎨 美化 · 主题定制</h3>
+     <div class="form-group">
+     <label>📱 主屏幕壁纸</label>
+     <input type="file" id="wallpaperUpload" accept="image/*">
+     <button id="clearWallpaperBtn" class="settings-btn" style="margin-top: 8px;">恢复默认</button>
+     </div>
+     <div class="form-group">
+     <label>🐚 App 图标（全局）</label>
+     <input type="file" id="appIconUpload" accept="image/png, image/svg+xml, image/x-icon">
+     <div style="font-size: 12px; color: #1a6f8f; margin-top: 4px;">建议使用透明底 PNG</div>
+     </div>
+     <div class="form-group">
+     <label>🪸 悬浮键图标</label>
+     <input type="file" id="floatIconUpload" accept="image/png, image/svg+xml">
+      </div>
+     <div class="note-placeholder" style="margin-top: 12px;">
+     🐚 壁纸应用于主屏幕背景；App图标会替换桌面快捷图标（需重新添加）。
+     </div>
+   </div>
+    <div class="settings-actions">
+      <button class="settings-btn primary" id="saveSettingsBtn" style="flex:1;">💾 保存并校准航线</button>
+    </div>
+  </div>
+
+  <!-- 深潜档案面板 -->
+  <div class="profile-panel" id="profilePanel">
+    <div class="profile-header">
+      <h2>🐋 深潜档案 · 海沟秘藏</h2>
+      <button class="close-profile" id="closeProfileBtn">✕</button>
+    </div>
+    <div class="profile-tabs">
+      <div class="profile-tab active" data-profile-tab="my">🧜 我的档案</div>
+      <div class="profile-tab" data-profile-tab="ta">🌊 TA的档案</div>
+    </div>
+    <div class="profile-content" id="profileContent">
+      <!-- 我的档案页 -->
+      <div class="profile-page active" id="myProfilePage">
+        <div id="myProfileList"></div>
+        <button class="add-profile-btn" id="addMyProfileBtn">➕ 新增分身人设</button>
+      </div>
+      <!-- TA的档案页 -->
+      <div class="profile-page" id="taProfilePage">
+        <div id="taProfileList"></div>
+        <button class="add-profile-btn" id="addTaProfileBtn">➕ 新增角色</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 记忆海面板 -->
+  <div class="memory-panel" id="memoryPanel">
+    <div class="memory-header">
+      <h2>🌊 记忆海 · 发光的珊瑚</h2>
+      <button class="close-memory" id="closeMemoryBtn">✕</button>
+    </div>
+    <div class="memory-content" id="memoryContent">
+      <div id="memoryCardList"></div>
+      <div class="memory-empty" id="memoryEmpty">🌊 还没有记忆，聊得更多一些吧</div>
+    </div>
+  </div>
+
+  <!-- 记忆详情面板 -->
+  <div class="memory-detail-panel" id="memoryDetailPanel">
+    <div class="memory-detail-header">
+      <button class="back-to-memory" id="backToMemoryBtn">←</button>
+      <h2 id="memoryDetailTitle">角色记忆</h2>
+      <button class="edit-memory-btn" id="editMemoryBtn">✏️</button>
+    </div>
+    <div class="memory-detail-content" id="memoryDetailContent">
+      <div class="memory-summary" id="memorySummary"></div>
+      <div class="memory-fields" id="memoryFields">
+        <div class="memory-field">
+          <label>🕐 时间</label>
+          <input type="text" id="memoryTime" readonly>
+        </div>
+        <div class="memory-field">
+          <label>📍 地点</label>
+          <input type="text" id="memoryPlace" readonly>
+        </div>
+        <div class="memory-field">
+          <label>🎭 当前事件</label>
+          <input type="text" id="memoryEvent" readonly>
+        </div>
+        <div class="memory-field">
+          <label>💭 其他细节</label>
+          <textarea id="memoryDetails" readonly></textarea>
+        </div>
+      </div>
+      <div class="memory-actions" id="memoryActions">
+        <button class="memory-btn" id="regenerateMemoryBtn">🔄 重新总结</button>
+        <button class="memory-btn primary" id="saveMemoryBtn">💾 保存修改</button>
+      </div>
+    </div>
+  </div>
+
+     <!-- 以下是声呐圈部分 -->
+     <!-- 选择分身弹窗（毛玻璃半透明） -->
+<div class="select-profile-modal" id="selectProfileModal">
+  <div class="modal-card">
+    <div class="modal-title">🧜 选择你的身份</div>
+    <div id="profileOptionsList"></div>
+    <button class="modal-confirm-btn" id="confirmProfileBtn">确认 · 潜入深海</button>
+  </div>
+</div>
+
+<!-- 声呐圈 · 聊天主面板 -->
+<div class="chat-panel" id="chatPanel">
+  <!-- 联系人列表视图 -->
+  <div id="contactListView" style="display: flex; flex-direction: column; height: 100%;">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <button class="chat-back-btn" id="closeChatPanelBtn">←</button>
+      </div>
+      <div class="chat-header-info">
+        <span class="chat-header-name">声呐圈 · 回声</span>
+        <span class="chat-header-mood">📡 等待连接</span>
+      </div>
+  
+    </div>
+    <div class="contact-list" id="contactList"></div>
+    <div style="padding: 16px; text-align: center; color: #1a6f8f; font-size: 12px;">
+      🌊 与关联角色自动成为好友
+    </div>
+  </div>
+
+  <!-- 单个聊天视图（默认隐藏） -->
+  <div id="chatDetailView" style="display: none; flex-direction: column; height: 100%;">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <button class="chat-back-btn" id="backToContactsBtn">←</button>
+        <div id="chatDetailAvatar" class="message-avatar" style="width: 40px; height: 40px;">🌊</div>
+      </div>
+      <div class="chat-header-info">
+        <span class="chat-header-name" id="chatDetailName">角色名</span>
+        <span class="chat-header-mood" id="chatMoodDisplay">🌙 期待与你对话</span>
+      </div>
+     <div class="chat-header-right">
+  <button class="chat-theme-btn" id="openMoodHistoryBtn">📜</button>
+  <button class="chat-theme-btn" id="openThemeDetailBtn">🎨</button>
+</div>
+    </div>
+
+    <!-- 聊天消息区（背景图可通过主题设置更换） -->
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <!-- 底部输入区 -->
+    <div class="chat-input-area">
+      <button class="chat-action-btn" id="aiReplyBtn">🌀</button>
+      <input type="text" id="messageInput" placeholder="说点什么..." />
+      <button class="chat-action-btn primary" id="sendMessageBtn">🐚</button>
+      <button class="chat-action-btn" id="toggleExtrasBtn">❤️</button>
+    </div>
+
+    <!-- 扩展功能面板 -->
+    <div class="extras-panel" id="extrasPanel">
+      <button class="extra-item" data-extra="photo"><span class="extra-icon">📷</span>照片</button>
+      <button class="extra-item" data-extra="location"><span class="extra-icon">📍</span>定位</button>
+      <button class="extra-item" data-extra="redpacket"><span class="extra-icon">🧧</span>红包</button>
+      <button class="extra-item" data-extra="gift"><span class="extra-icon">🎁</span>送礼</button>
+    </div>
+
+    <!-- 心声详情卡片（点击心情后弹出） -->
+    <div class="mood-detail-card" id="moodDetailCard">
+        <button class="mood-close-btn" id="closeMoodCardBtn">✕</button>
+      <div class="mood-stats">
+        <div class="stat-item"><span>❤️ 心动值</span><div class="stat-bar"><div class="stat-fill" id="loveFill" style="width: 60%;"></div></div></div>
+        <div class="stat-item"><span>💢 吃醋值</span><div class="stat-bar"><div class="stat-fill" id="jealousFill" style="width: 20%;"></div></div></div>
+        <div class="stat-item"><span>😤 生气值</span><div class="stat-bar"><div class="stat-fill" id="angryFill" style="width: 10%;"></div></div></div>
+      </div>
+      <div class="mood-thought" id="innerThoughtDisplay">点击下方小海螺，聆听深海心声...</div>
+      <button class="mood-generate-btn" id="generateThoughtBtn"><span>🐚</span> 聆听深海心声...</button>
+    </div>
+
+<!-- 主题设置面板（底部滑出） -->
+<div class="theme-panel" id="themePanel">
+  <div class="theme-option">
+    <label>🌌 聊天背景</label>
+    <div class="bg-presets">
+      <div class="bg-preset" data-bg="default" style="background: linear-gradient(145deg, #c6e9ff, #d9f0ff);"></div>
+      <div class="bg-preset" data-bg="ocean" style="background: radial-gradient(circle at 20% 30%, #0a3a5c, #042436);"></div>
+      <div class="bg-preset" data-bg="sunset" style="background: linear-gradient(145deg, #ffb6c1, #b0e0e6);"></div>
+      <div class="bg-preset" data-bg="shell" style="background: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23e6f3ff\'/%3E%3Ccircle cx=\'30%25\' cy=\'30%25\' r=\'30%25\' fill=\'%23ffffff50\'/%3E%3C/svg%3E');"></div>
+      <div style="margin-top: 12px;">
+     <label for="chatBgUpload" style="display: inline-block; padding: 8px 16px; background: rgba(255,255,255,0.5); border-radius: 30px; font-size: 14px; color: #035c7c;">📁 上传背景</label>
+     <input type="file" id="chatBgUpload" accept="image/*" style="display: none;">
+     <button id="clearChatBgBtn" style="margin-left: 8px; padding: 8px 16px; background: rgba(255,255,255,0.5); border: none; border-radius: 30px; color: #035c7c;">恢复默认</button>
+     </div>
+    </div>
+  </div>
+
+  <!-- 角色气泡（对方） -->
+  <div class="theme-option">
+    <label>🌊 角色气泡</label>
+    <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+      <span style="font-size: 12px; color: #1a6f8f;">颜色</span>
+      <div class="bubble-color-picker" data-target="ta">
+        <div class="color-dot" data-ta-bubble="default" style="background: rgba(255,255,255,0.6);"></div>
+        <div class="color-dot" data-ta-bubble="pink" style="background: rgba(255,200,220,0.7);"></div>
+        <div class="color-dot" data-ta-bubble="mint" style="background: rgba(180,230,210,0.7);"></div>
+        <div class="color-dot" data-ta-bubble="lavender" style="background: rgba(210,190,240,0.7);"></div>
+        <div class="color-dot" data-ta-bubble="coral" style="background: #ff7f50;"></div>
+        <div class="color-dot" data-ta-bubble="sky" style="background: #87ceeb;"></div>
+        <div class="color-dot" data-ta-bubble="lilac" style="background: #c8a2c8;"></div>
+        <div class="color-dot" data-ta-bubble="coral" style="background: rgba(255,127,80,0.7);"></div>
+        <div class="color-dot" data-ta-bubble="sky" style="background: rgba(135,206,235,0.7);"></div>
+        <div class="color-dot" data-ta-bubble="lilac" style="background: rgba(200,162,200,0.7);"></div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <span style="font-size: 12px; color: #1a6f8f;">描边</span>
+      <div class="bubble-color-picker" data-target="ta-border">
+        <div class="color-dot" data-ta-border="white" style="background: white; border: 1px solid #ccc;"></div>
+        <div class="color-dot" data-ta-border="blue" style="background: #7fc9e6;"></div>
+        <div class="color-dot" data-ta-border="gold" style="background: #ffd700;"></div>
+        <div class="color-dot" data-ta-border="coral" style="background: #ff7f50;"></div>
+        <div class="color-dot" data-ta-border="teal" style="background: #008080;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 我的气泡（用户） -->
+  <div class="theme-option">
+    <label>🧜 我的气泡</label>
+    <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+      <span style="font-size: 12px; color: #1a6f8f;">颜色</span>
+      <div class="bubble-color-picker" data-target="self">
+        <div class="color-dot" data-self-bubble="default" style="background: #b3e4ff;"></div>
+        <div class="color-dot" data-self-bubble="green" style="background: #c0e8d5;"></div>
+        <div class="color-dot" data-self-bubble="peach" style="background: #ffd8cc;"></div>
+        <div class="color-dot" data-self-bubble="purple" style="background: #d9c9ff;"></div>
+        <div class="color-dot" data-self-bubble="coral" style="background: #ff7f50;"></div>
+        <div class="color-dot" data-self-bubble="sky" style="background: #87ceeb;"></div>
+        <div class="color-dot" data-self-bubble="lilac" style="background: #c8a2c8;"></div>
+        <div class="color-dot" data-self-bubble="coral" style="background: #ffb09c;"></div>
+        <div class="color-dot" data-self-bubble="sky" style="background: #b0e2ff;"></div>
+        <div class="color-dot" data-self-bubble="lilac" style="background: #d9c9ff;"></div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <span style="font-size: 12px; color: #1a6f8f;">描边</span>
+      <div class="bubble-color-picker" data-target="self-border">
+        <div class="color-dot" data-self-border="white" style="background: white; border: 1px solid #ccc;"></div>
+        <div class="color-dot" data-self-border="blue" style="background: #7fc9e6;"></div>
+        <div class="color-dot" data-self-border="gold" style="background: #ffd700;"></div>
+      </div>
+    </div>
+  </div>
+  <button id="closeThemePanelBtn" style="margin-top: 16px; padding: 12px; background: #7fc9e6; border: none; border-radius: 30px; color: white;">完成</button>
+</div>
+
+   <!-- 历史心声面板（底部滑出） -->
+<div class="mood-history-panel" id="moodHistoryPanel">
+  <div class="history-header">
+    <h3>📜 心声回溯 · <span id="historyRoleName"></span></h3>
+    <button class="close-history-btn" id="closeHistoryPanelBtn">✕</button>
+  </div>
+  <div class="history-list" id="moodHistoryList">
+    <div class="history-empty">还没有记录，聊几句后再来看看吧 🌊</div>
+  </div>
+</div>
+
+</div>
+
+</div>   <!-- 闭合 phone -->
+
+<!-- ========== 对海笺面板 ========== -->
+<!-- 主面板：双卡片入口 -->
+<div class="diary-panel" id="diaryPanel">
+  <div class="diary-header">
+    <h2>✉️ 对海笺 · 潮汐信纸</h2>
+    <button class="close-diary" id="closeDiaryBtn">✕</button>
+  </div>
+  <div class="diary-content" style="display: flex; flex-direction: column; gap: 20px; padding: 16px;">
+    <div class="diary-card" id="myDiaryCard">
+      <div class="diary-card-icon">📓</div>
+      <div class="diary-card-info">
+        <div class="diary-card-title">我的日记</div>
+        <div class="diary-card-desc">记录每日心情，潮水会把它带给ta</div>
+      </div>
+      <div class="diary-card-arrow">→</div>
+    </div>
+    <div class="diary-card" id="taDiaryCard">
+      <div class="diary-card-icon">🌊</div>
+      <div class="diary-card-info">
+        <div class="diary-card-title">TA的日记</div>
+        <div class="diary-card-desc">悄悄看看ta写了什么...</div>
+      </div>
+      <div class="diary-card-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- 我的日记列表页 -->
+<div class="diary-list-panel" id="myDiaryListPanel">
+  <div class="diary-detail-header">
+    <button class="back-from-diary" id="backFromMyDiaryBtn">←</button>
+    <h3>📓 我的日记本</h3>
+    <button class="diary-add-btn" id="addMyDiaryBtn" style="background: none; border: none; font-size: 24px;">✏️</button>
+  </div>
+  <div class="diary-list-content" id="myDiaryListContent"></div>
+  <div class="diary-fab" id="myDiaryFab" style="display: none;">🐚</div>
+</div>
+
+<!-- 我的日记编辑/详情页 -->
+<div class="diary-edit-panel" id="myDiaryEditPanel">
+  <div class="diary-detail-header">
+    <button class="back-from-edit" id="backFromMyEditBtn">←</button>
+    <h3 id="myDiaryEditTitle">写日记</h3>
+    <button class="diary-save-btn" id="saveMyDiaryBtn">💾</button>
+  </div>
+  <div class="diary-edit-content">
+    <div class="diary-date" id="myDiaryDate">2026年4月17日</div>
+    <textarea id="myDiaryTextarea" placeholder="今天发生了什么？写下你的心情..."></textarea>
+    <div class="diary-ai-actions">
+      <button class="memory-btn" id="aiGenerateMyDiaryBtn">✨ AI 帮我写</button>
+    </div>
+  </div>
+</div>
+
+<!-- TA日记选择角色页 -->
+<div class="ta-select-panel" id="taSelectPanel">
+  <div class="diary-detail-header">
+    <button class="back-from-ta-select" id="backFromTaSelectBtn">←</button>
+    <h3>🌊 选择角色</h3>
+    <div style="width: 40px;"></div>
+  </div>
+  <div class="contact-list" id="taSelectList"></div>
+</div>
+
+<!-- TA日记列表页 -->
+<div class="diary-list-panel" id="taDiaryListPanel">
+  <div class="diary-detail-header">
+    <button class="back-from-ta-list" id="backFromTaListBtn">←</button>
+    <h3 id="taDiaryListTitle">角色日记</h3>
+    <button class="diary-add-btn" id="generateTaDiaryBtn" style="background: none; border: none; font-size: 24px;">🖊️</button>
+  </div>
+  <div class="diary-list-content" id="taDiaryListContent"></div>
+</div>
+
+<!-- TA日记详情页（只读） -->
+<div class="diary-edit-panel" id="taDiaryDetailPanel">
+  <div class="diary-detail-header">
+    <button class="back-from-ta-detail" id="backFromTaDetailBtn">←</button>
+    <h3 id="taDiaryDetailTitle">日记详情</h3>
+    <button class="diary-save-btn" id="regenerateTaDiaryBtn">🔄</button>
+  </div>
+  <div class="diary-edit-content">
+    <div class="diary-date" id="taDiaryDate"></div>
+    <div class="diary-content-readonly" id="taDiaryContent"></div>
+  </div>
+</div>
+
+<!-- ========== 浮标钟面板 ========== -->
+<!-- 主面板：角色选择 + 设置 -->
+<div class="focus-panel" id="focusPanel">
+  <div class="focus-header">
+    <h2>⏳ 浮标钟 · 专注陪伴</h2>
+    <button class="close-focus" id="closeFocusBtn">✕</button>
+  </div>
+  <div class="focus-content">
+    <!-- 第一步：选择角色 -->
+    <div class="focus-section">
+      <h3>🌊 选择陪伴角色</h3>
+      <div class="focus-role-list" id="focusRoleList"></div>
+    </div>
+    <!-- 第二步：专注设置 -->
+    <div class="focus-section">
+      <h3>⚙️ 专注设置</h3>
+      <div class="focus-duration-options">
+        <button class="focus-duration-btn" data-duration="25">25分钟</button>
+        <button class="focus-duration-btn" data-duration="45">45分钟</button>
+        <button class="focus-duration-btn" data-duration="60">60分钟</button>
+        <button class="focus-duration-btn custom" id="customDurationBtn">自定义</button>
+      </div>
+      <div class="focus-custom-duration" id="customDurationInput" style="display:none;">
+        <input type="number" id="customMinutes" min="1" max="180" placeholder="分钟" value="30">
+        <button id="applyCustomDurationBtn">确定</button>
+      </div>
+      <div class="focus-purpose">
+        <label>📝 专注目的</label>
+        <input type="text" id="focusPurposeInput" placeholder="例如：阅读、写作、学习...">
+      </div>
+    </div>
+    <button class="focus-start-btn" id="startFocusBtn">🐚 开始专注</button>
+  </div>
+</div>
+
+<!-- 计时面板 -->
+<div class="focus-timer-panel" id="focusTimerPanel">
+  <div class="focus-timer-bg" id="focusTimerBg"></div>
+  <div class="focus-timer-content">
+    <button class="focus-back-btn" id="focusBackBtn">← 返回</button>
+    <div class="focus-role-display">
+      <div class="focus-role-avatar" id="focusTimerAvatar">🌊</div>
+      <div class="focus-role-name" id="focusTimerName">角色名</div>
+    </div>
+    <div class="focus-timer-display" id="focusTimerDisplay">25:00</div>
+    <div class="focus-purpose-display" id="focusPurposeDisplay">专注中...</div>
+    <div class="focus-timer-controls">
+      <button class="focus-control-btn" id="focusPauseBtn">⏸️ 暂停</button>
+      <button class="focus-control-btn" id="focusStopBtn">⏹️ 结束</button>
+    </div>
+  </div>
+</div>
+
+<!-- 专注完成面板 -->
+<div class="focus-complete-panel" id="focusCompletePanel">
+  <div class="focus-complete-card">
+    <div class="focus-complete-icon">🎉</div>
+    <h2 id="focusCompleteTitle">专注完成！</h2>
+    <div class="focus-complete-duration" id="focusCompleteDuration">本次专注 25 分钟</div>
+    <div class="focus-complete-purpose" id="focusCompletePurpose">目的：阅读</div>
+    <div class="focus-ai-evaluation" id="focusAiEvaluation">
+      <div class="evaluation-loading">🤔 AI 正在思考评价...</div>
+    </div>
+    <button class="focus-complete-btn" id="focusCompleteDoneBtn">🐚 完成</button>
+  </div>
+</div>
+
+<!-- 悬浮返回键（贝壳）—— 放在所有面板之后，phone 闭合之前 -->
+<div id="floatingBackBtn" style="position: fixed; width: 50px; height: 50px; background: rgba(255,255,255,0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 25px; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 6px 18px rgba(0,40,70,0.15); border: 1px solid rgba(255,255,255,0.8); color: #035c7c; z-index: 9999; cursor: grab; user-select: none; touch-action: none; bottom: 120px; right: 16px;">🐚</div>
+
+
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- 🌊 数据核心 ----------
+    const appsData = [
+      { page: 1, name: '声呐圈', icon: '📡', slogan: '轻轻一声，我会从回声里游向你。', action: 'chat' },
+      { page: 1, name: '月水廊', icon: '🌙', slogan: '月光铺成水路，我在走廊尽头等你。', action: 'date' },
+      { page: 1, name: '贝文馆', icon: '🐚', slogan: '贝壳里藏着一万页故事，翻一页，浪花就响一次。', action: 'story' },
+      { page: 1, name: '浮标钟', icon: '⏳', slogan: '浮标晃啊晃，时间慢慢流，我一直都在。', action: 'focus' },
+      { page: 1, name: '海摇篮', icon: '🛏️', slogan: '海浪轻轻摇，今夜你的梦由我守着。', action: 'sleep' },
+      { page: 1, name: '对海笺', icon: '✉️', slogan: '你写一面，我写一面，潮水会把它们合在一起。', action: 'diary' },
+      { page: 2, name: '水镜日志', icon: '🪞', slogan: '水面会照见你的努力，我会在水下轻轻鼓掌。', action: 'fitness' },
+      { page: 2, name: '月汐历', icon: '🌖', slogan: '月亮牵着潮汐，我牵着你的日子。', action: 'period' },
+      { page: 2, name: '流萤海', icon: '✨', slogan: '把心事装进流萤，它们会漂到我的窗前。', action: 'letter' },
+      { page: 2, name: '水母灯', icon: '🎐', slogan: '没有输赢，只有水母在黑暗中慢慢发光。', action: 'game' },
+      { page: 2, name: '礁石窥', icon: '🪸', slogan: '礁石后面，我偷偷藏了一点小秘密……被你发现啦。', action: 'secret' },
+      { page: 2, name: '珠贝市', icon: '🛒', slogan: '潮水带来远方的宝贝，挑一件送给ta吧。', action: 'shop' }
+    ];
+
+    const navItemsData = [
+      { key: 'anchor', label: '锚点', fullSlogan: '稳住你的航线，我在深水区等你。', icon: '⚓' },
+      { key: 'memory', label: '记忆海', fullSlogan: '每一句话都会沉入海底，变成发光的珊瑚。', icon: '🌊' },
+      { key: 'bulletin', label: '洋流公报', fullSlogan: '这是洋流带来的消息，我悄悄读给你听。', icon: '📜' },
+      { key: 'profile', label: '深潜档案', fullSlogan: '你和我的样子，被藏在最深的海沟里。', icon: '🐋' }
+    ];
+
+    // DOM 元素
+    const gridPage1 = document.getElementById('appGridPage1');
+    const gridPage2 = document.getElementById('appGridPage2');
+    const pagesContainer = document.getElementById('pagesContainer');
+    const overlay = document.getElementById('detailOverlay');
+    const detailIcon = document.getElementById('detailIcon');
+    const detailName = document.getElementById('detailName');
+    const detailDesc = document.getElementById('detailDesc');
+    const skipToggleArea = document.getElementById('skipToggleArea');
+    const skipCheck = document.getElementById('skipSplashCheck');
+    const navItems = document.querySelectorAll('.nav-item');
+
+
+    let currentPage = 0;
+    let overlayTimer = null;
+    let skipSplash = false;
+
+    // ========== 时钟更新 ==========
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = 
+        `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      document.getElementById('liveDate').textContent = 
+        `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ========== 日历渲染 ==========
+    function renderCalendar() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const today = now.getDate();
+      const firstDay = new Date(year, month, 1);
+      let startOffset = firstDay.getDay();
+      startOffset = (startOffset === 0) ? 6 : startOffset - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+      document.getElementById('calMonthYear').textContent = `${monthNames[month]} ${year}`;
+      const container = document.getElementById('calDaysContainer');
+      container.innerHTML = '';
+      for (let i=0; i<startOffset; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day';
+        empty.style.opacity = '0.4';
+        empty.textContent = '·';
+        container.appendChild(empty);
+      }
+      for (let d=1; d<=daysInMonth; d++) {
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'cal-day';
+        dayDiv.textContent = d;
+        if (d === today && year === now.getFullYear() && month === now.getMonth()) {
+          dayDiv.classList.add('today');
+        }
+        container.appendChild(dayDiv);
+      }
+    }
+    renderCalendar();
+
+    // ========== 详情卡片逻辑 ==========
+    function showDetailCard(item) {
+      if (overlayTimer) clearTimeout(overlayTimer);
+      
+      detailIcon.textContent = item.icon || '📱';
+      detailName.textContent = item.name || item.label;
+      detailDesc.textContent = item.slogan || item.fullSlogan || '';
+      
+      if (item.key === 'anchor' || item.label === '锚点') {
+        skipToggleArea.style.display = 'flex';
+        skipCheck.checked = skipSplash;
+      } else {
+        skipToggleArea.style.display = 'none';
+      }
+      
+      overlay.classList.add('show');
+      
+      if (!skipSplash) {
+        overlayTimer = setTimeout(() => {
+          overlay.classList.remove('show');
+          overlayTimer = null;
+        }, 1200);
+      }
+
+      const appId = item.action || item.key || item.name;
+      
+      // App功能分支 (目前均为制作中提示，后续可替换)
+      if (appId === 'chat' || item.name === '声呐圈') { 
+            if (overlay.classList.contains('show')) overlay.classList.remove('show');
+           if (settingsPanel.classList.contains('show')) settingsPanel.classList.remove('show');
+           if (profilePanel.classList.contains('show')) profilePanel.classList.remove('show');
+         openChatPanel();
+         return;
+         }
+
+
+      else if (appId === 'date' || item.name === '月水廊') { console.log('🌙 月水廊'); }
+      else if (appId === 'story' || item.name === '贝文馆') { console.log('🐚 贝文馆'); }
+      else if (appId === 'focus' || item.name === '浮标钟') {
+        if (overlay.classList.contains('show')) overlay.classList.remove('show');
+        openFocusPanel();
+        return;
+      }
+      else if (appId === 'sleep' || item.name === '海摇篮') { console.log('🛏️ 海摇篮'); }
+      else if (appId === 'diary' || item.name === '对海笺') {
+        if (overlay.classList.contains('show')) overlay.classList.remove('show');
+        if (settingsPanel.classList.contains('show')) settingsPanel.classList.remove('show');
+        if (profilePanel.classList.contains('show')) profilePanel.classList.remove('show');
+        openDiaryPanel();
+        return;
+      }
+      else if (appId === 'fitness' || item.name === '水镜日志') { console.log('🪞 水镜日志'); }
+      else if (appId === 'period' || item.name === '月汐历') { console.log('🌖 月汐历'); }
+      else if (appId === 'letter' || item.name === '流萤海') { console.log('✨ 流萤海'); }
+      else if (appId === 'game' || item.name === '水母灯') { console.log('🎐 水母灯'); }
+      else if (appId === 'secret' || item.name === '礁石窥') { console.log('🪸 礁石窥'); }
+      else if (appId === 'shop' || item.name === '珠贝市') { console.log('🛒 珠贝市'); }
+      else if (appId === 'memory' || item.label === '记忆海') {
+        if (overlay.classList.contains('show')) overlay.classList.remove('show');
+        if (settingsPanel.classList.contains('show')) settingsPanel.classList.remove('show');
+        if (profilePanel.classList.contains('show')) profilePanel.classList.remove('show');
+        openMemoryPanel();
+        return;
+      }
+      else if (appId === 'bulletin' || item.label === '洋流公报') { console.log('📜 洋流公报'); }
+      else if (appId === 'anchor' || item.label === '锚点') {
+        if (overlay.classList.contains('show')) overlay.classList.remove('show');
+        if (settingsPanel.classList.contains('show')) settingsPanel.classList.remove('show');
+        openSettingsPanel();
+        return;
+      }
+      else if (appId === 'profile' || item.label === '深潜档案') {
+        if (overlay.classList.contains('show')) overlay.classList.remove('show');
+        if (settingsPanel.classList.contains('show')) settingsPanel.classList.remove('show');
+        openProfilePanel();
+        return;
+      }
+    }
+
+    function hideDetailCard() {
+      if (overlayTimer) clearTimeout(overlayTimer);
+      overlay.classList.remove('show');
+    }
+
+    function openFocusPanel() {
+      loadProfilesFromStorage();
+      if (!currentUserProfile) {
+        if (myProfiles.length > 0) {
+          currentUserProfile = myProfiles[0];
+        } else {
+          alert('请先在深潜档案中创建分身，或在声呐圈选择分身');
+          return;
+        }
+      }
+      renderFocusRoleList();
+      focusPanel.classList.add('show');
+    }
+
+    function renderFocusRoleList() {
+      const linkedTas = taProfiles.filter(t => t.linkedUser == currentUserProfile.id);
+      if (linkedTas.length === 0) {
+        focusRoleList.innerHTML = `<div style="padding:20px;text-align:center;color:#1a6f8f;">🌊 还没有关联的角色</div>`;
+        return;
+      }
+      let html = '';
+      linkedTas.forEach(ta => {
+        const avatarStyle = (ta.avatar && ta.avatar.startsWith('data:')) ? `background-image: url("${ta.avatar}"); background-size: cover;` : '';
+        const selectedClass = (selectedFocusRole && selectedFocusRole.id === ta.id) ? 'selected' : '';
+        html += `
+          <div class="focus-role-item ${selectedClass}" data-ta-id="${ta.id}">
+            <div class="focus-role-avatar-small" style="${avatarStyle}">${!ta.avatar || !ta.avatar.startsWith('data:') ? (ta.avatar || '🌊') : ''}</div>
+            <span class="focus-role-name-small">${ta.name || '未命名'}</span>
+          </div>
+        `;
+      });
+      focusRoleList.innerHTML = html;
+      focusRoleList.querySelectorAll('.focus-role-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const taId = el.dataset.taId;
+          selectedFocusRole = taProfiles.find(t => t.id == taId);
+          renderFocusRoleList();
+        });
+      });
+    }
+
+    // 时长选择交互
+    document.querySelectorAll('.focus-duration-btn[data-duration]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const dur = parseInt(btn.dataset.duration);
+        focusDuration = dur;
+        document.querySelectorAll('.focus-duration-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        customDurationInput.style.display = 'none';
+      });
+    });
+    customDurationBtn.addEventListener('click', () => {
+      customDurationInput.style.display = 'flex';
+      document.querySelectorAll('.focus-duration-btn').forEach(b => b.classList.remove('active'));
+    });
+    applyCustomDurationBtn.addEventListener('click', () => {
+      const mins = parseInt(customMinutes.value);
+      if (mins > 0 && mins <= 180) {
+        focusDuration = mins;
+        customDurationInput.style.display = 'none';
+        alert(`已设置 ${mins} 分钟`);
+      }
+    });
+
+    // 开始专注
+    startFocusBtn.addEventListener('click', () => {
+      if (!selectedFocusRole) { alert('请选择一个陪伴角色'); return; }
+      const purpose = focusPurposeInput.value.trim() || '专注';
+      startFocusSession(selectedFocusRole, focusDuration, purpose);
+    });
+
+    function startFocusSession(role, durationMin, purpose) {
+      focusRemainingSeconds = durationMin * 60;
+      focusPaused = false;
+      focusCompletedNaturally = false;
+      
+      // 设置背景和头像
+      if (role.avatar && role.avatar.startsWith('data:')) {
+        focusTimerBg.style.backgroundImage = `url("${role.avatar}")`;
+        focusTimerAvatar.style.backgroundImage = `url("${role.avatar}")`;
+        focusTimerAvatar.style.backgroundSize = 'cover';
+        focusTimerAvatar.textContent = '';
+      } else {
+        focusTimerBg.style.backgroundImage = '';
+        focusTimerAvatar.style.backgroundImage = '';
+        focusTimerAvatar.textContent = role.avatar || '🌊';
+      }
+      focusTimerName.textContent = role.name || '角色';
+      focusPurposeDisplay.textContent = purpose;
+      
+      updateTimerDisplay();
+      focusPanel.classList.remove('show');
+      focusTimerPanel.classList.add('show');
+      
+      startTimer();
+    }
+
+    function startTimer() {
+      if (focusTimer) clearInterval(focusTimer);
+      focusTimer = setInterval(() => {
+        if (!focusPaused) {
+          focusRemainingSeconds--;
+          updateTimerDisplay();
+          if (focusRemainingSeconds <= 0) {
+            clearInterval(focusTimer);
+            focusTimer = null;
+            focusCompletedNaturally = true;
+            completeFocusSession(true);
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(focusRemainingSeconds / 60);
+      const secs = focusRemainingSeconds % 60;
+      focusTimerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // 暂停/继续
+    focusPauseBtn.addEventListener('click', () => {
+      focusPaused = !focusPaused;
+      focusPauseBtn.textContent = focusPaused ? '▶️ 继续' : '⏸️ 暂停';
+    });
+
+    // 手动结束
+    focusStopBtn.addEventListener('click', () => {
+      if (confirm('确定提前结束专注吗？')) {
+        clearInterval(focusTimer);
+        focusTimer = null;
+        focusCompletedNaturally = false;
+        completeFocusSession(false);
+      }
+    });
+
+    // 返回（放弃本次专注）
+    focusBackBtn.addEventListener('click', () => {
+      if (confirm('返回将放弃本次专注记录，确定吗？')) {
+        clearInterval(focusTimer);
+        focusTimer = null;
+        focusTimerPanel.classList.remove('show');
+        focusPanel.classList.add('show');
+      }
+    });
+
+    // 完成专注，生成评价
+    async function completeFocusSession(completed) {
+      const totalSeconds = focusDuration * 60 - focusRemainingSeconds;
+      const actualMinutes = Math.floor(totalSeconds / 60);
+      const actualSeconds = totalSeconds % 60;
+      const durationText = `${actualMinutes}分${actualSeconds}秒`;
+      
+      focusCompleteDuration.textContent = `本次专注 ${durationText}`;
+      focusCompletePurpose.textContent = `目的：${focusPurposeDisplay.textContent}`;
+      
+      focusTimerPanel.classList.remove('show');
+      focusCompletePanel.classList.add('show');
+      
+      if (completed && selectedFocusRole) {
+        // 调用AI生成评价
+        focusAiEvaluation.innerHTML = `<div class="evaluation-loading">🤔 ${selectedFocusRole.name} 正在思考对你的评价...</div>`;
+        try {
+          const systemPrompt = `你是${selectedFocusRole.name}，${selectedFocusRole.persona || ''}。用户刚刚完成了 ${durationText} 的专注，目的是"${focusPurposeDisplay.textContent}"。请以角色的口吻写一段评价和鼓励的话，语气符合人设，温暖、鼓励，50字左右。只输出评价内容。`;
+          const evaluation = await callAI(systemPrompt, '');
+          focusAiEvaluation.innerHTML = `<div style="color:#01415e;">"${evaluation}"</div><div style="margin-top:12px;font-size:14px;color:#1a6f8f;">—— ${selectedFocusRole.name}</div>`;
+        } catch(e) {
+          focusAiEvaluation.innerHTML = `<div>✨ 专注完成，你做得很好！<br>（AI 暂时无法连接）</div>`;
+        }
+      } else {
+        focusAiEvaluation.innerHTML = `<div>⏹️ 专注已提前结束，下次继续努力哦。</div>`;
+      }
+    }
+
+    focusCompleteDoneBtn.addEventListener('click', () => {
+      focusCompletePanel.classList.remove('show');
+      focusPanel.classList.add('show');
+      // 重置状态
+      selectedFocusRole = null;
+      renderFocusRoleList();
+      focusPurposeInput.value = '';
+    });
+
+    closeFocusBtn.addEventListener('click', () => {
+      focusPanel.classList.remove('show');
+    });
+
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) hideDetailCard(); });
+    skipCheck.addEventListener('change', (e) => {
+      skipSplash = e.target.checked;
+      if (skipSplash) { if (overlayTimer) clearTimeout(overlayTimer); }
+      else { if (overlay.classList.contains('show')) overlayTimer = setTimeout(() => overlay.classList.remove('show'), 1200); }
+    });
+
+        // ========== 锚点设置面板 ==========
+    const settingsPanel = document.getElementById('settingsPanel');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const tempSlider = document.getElementById('temperatureSlider');
+    const tempSpan = document.getElementById('tempValue');
+    // 初始化 API 配置（从 localStorage 加载）
+    function loadApiConfigFromStorage() {
+      const saved = localStorage.getItem('deepsea_api_config');
+      if (saved) {
+        try {
+          const cfg = JSON.parse(saved);
+          window.apiConfig = {
+            url: cfg.url || '',
+            key: cfg.key || '',
+            model: cfg.model || '',
+            temperature: cfg.temperature !== undefined ? cfg.temperature : 1.0,
+            debug: cfg.debug || ''
+          };
+          return;
+        } catch(e) {}
+      }
+      window.apiConfig = { url: '', key: '', model: '', temperature: 1.0, debug: '' };
+      // 启动时自动加载已保存的 API 配置
+(function loadApiConfigOnStart() {
+  const saved = localStorage.getItem('deepsea_api_config');
+  if (saved) {
+    try {
+      const cfg = JSON.parse(saved);
+      window.apiConfig = cfg;
+      // 同时把输入框的值也填上（如果当前面板没打开，但后续打开会用到）
+    } catch(e) {}
+  }
+})();
+    }
+    loadApiConfigFromStorage();
+
+    function openSettingsPanel() {
+      loadApiConfigFromStorage(); // 重新加载配置
+      const cfg = window.apiConfig;
+      document.getElementById('apiUrlInput').value = cfg.url || '';
+      document.getElementById('apiKeyInput').value = cfg.key || '';
+      document.getElementById('modelInput').value = cfg.model || '';
+      tempSlider.value = cfg.temperature;
+      document.getElementById('debugInput').value = cfg.debug || '';
+      tempSpan.textContent = cfg.temperature.toFixed(1);
+      settingsPanel.classList.add('show');
+      if (overlay.classList.contains('show')) overlay.classList.remove('show');
+    }
+
+    function closeSettingsPanel() { settingsPanel.classList.remove('show'); }
+    tempSlider.addEventListener('input', (e) => { tempSpan.textContent = parseFloat(e.target.value).toFixed(1); });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const config = {
+        url: document.getElementById('apiUrlInput').value.trim(),
+        key: document.getElementById('apiKeyInput').value.trim(),
+        model: document.getElementById('modelInput').value.trim(),
+        temperature: parseFloat(tempSlider.value),
+        debug: document.getElementById('debugInput').value.trim()
+      };
+      localStorage.setItem('deepsea_api_config', JSON.stringify(config));
+      window.apiConfig = config;
+      alert('⚓ 航线已校准，配置已保存。');
+    });
+    closeSettingsBtn.addEventListener('click', closeSettingsPanel);
+    settingsPanel.addEventListener('click', (e) => { if (e.target === settingsPanel) closeSettingsPanel(); });
+
+    // ---------- 美化功能 (模块三新增) ----------
+    const wallpaperUpload = document.getElementById('wallpaperUpload');
+    const clearWallpaperBtn = document.getElementById('clearWallpaperBtn');
+    const appIconUpload = document.getElementById('appIconUpload');
+    const floatIconUpload = document.getElementById('floatIconUpload');
+
+    // 加载已保存的壁纸
+    const savedWallpaper = localStorage.getItem('deepsea_wallpaper');
+    if (savedWallpaper) {
+      document.querySelector('.phone').style.backgroundImage = `url(${savedWallpaper})`;
+    }
+    wallpaperUpload?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const bg = ev.target.result;
+        document.querySelector('.phone').style.backgroundImage = `url(${bg})`;
+        localStorage.setItem('deepsea_wallpaper', bg);
+      };
+      reader.readAsDataURL(file);
+    });
+    clearWallpaperBtn?.addEventListener('click', () => {
+      document.querySelector('.phone').style.backgroundImage = '';
+      localStorage.removeItem('deepsea_wallpaper');
+    });
+
+    // App图标上传
+    appIconUpload?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const iconUrl = ev.target.result;
+        updateManifestIcon(iconUrl);
+        let touchIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!touchIcon) {
+          touchIcon = document.createElement('link');
+          touchIcon.rel = 'apple-touch-icon';
+          document.head.appendChild(touchIcon);
+        }
+        touchIcon.href = iconUrl;
+        localStorage.setItem('deepsea_app_icon', iconUrl);
+        alert('图标已更新，请重新“添加到主屏幕”生效。');
+      };
+      reader.readAsDataURL(file);
+    });
+    function updateManifestIcon(iconUrl) {
+      const manifest = {
+        name: "深海终端",
+        short_name: "深海",
+        start_url: ".",
+        display: "standalone",
+        theme_color: "#aad4f5",
+        background_color: "#aad4f5",
+        icons: [{ src: iconUrl, sizes: "any", type: "image/png" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const url = URL.createObjectURL(blob);
+      let link = document.querySelector('link[rel="manifest"]');
+      if (link) link.href = url;
+    }
+
+    // 悬浮键图标上传
+    floatIconUpload?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const icon = ev.target.result;
+        const floatBtn = document.getElementById('floatingBackBtn');
+        if (floatBtn) {
+          floatBtn.innerHTML = '';
+          floatBtn.style.backgroundImage = `url(${icon})`;
+          floatBtn.style.backgroundSize = 'cover';
+          floatBtn.style.backgroundPosition = 'center';
+          floatBtn.style.fontSize = '0';
+          localStorage.setItem('deepsea_float_icon', icon);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    // 加载已保存的悬浮键图标
+    const savedFloatIcon = localStorage.getItem('deepsea_float_icon');
+    if (savedFloatIcon) {
+      const floatBtn = document.getElementById('floatingBackBtn');
+      if (floatBtn) {
+        floatBtn.style.backgroundImage = `url(${savedFloatIcon})`;
+        floatBtn.style.backgroundSize = 'cover';
+        floatBtn.style.backgroundPosition = 'center';
+        floatBtn.textContent = '';
+      }
+    }
+
+    // ========== 记忆海面板 ==========
+    const memoryPanel = document.getElementById('memoryPanel');
+    const closeMemoryBtn = document.getElementById('closeMemoryBtn');
+    const memoryContent = document.getElementById('memoryContent');
+    const memoryCardList = document.getElementById('memoryCardList');
+    const memoryEmpty = document.getElementById('memoryEmpty');
+
+    const memoryDetailPanel = document.getElementById('memoryDetailPanel');
+    const backToMemoryBtn = document.getElementById('backToMemoryBtn');
+    const memoryDetailTitle = document.getElementById('memoryDetailTitle');
+    const editMemoryBtn = document.getElementById('editMemoryBtn');
+    const memorySummary = document.getElementById('memorySummary');
+    const memoryFields = document.getElementById('memoryFields');
+    const memoryTime = document.getElementById('memoryTime');
+    const memoryPlace = document.getElementById('memoryPlace');
+    const memoryEvent = document.getElementById('memoryEvent');
+    const memoryDetails = document.getElementById('memoryDetails');
+    const memoryActions = document.getElementById('memoryActions');
+    const regenerateMemoryBtn = document.getElementById('regenerateMemoryBtn');
+    const saveMemoryBtn = document.getElementById('saveMemoryBtn');
+
+    let currentMemoryRole = null;
+    let currentMemoryData = null;
+    let isEditingMemory = false;
+
+    // ========== 对海笺相关变量 ==========
+    const diaryPanel = document.getElementById('diaryPanel');
+    const closeDiaryBtn = document.getElementById('closeDiaryBtn');
+    const myDiaryCard = document.getElementById('myDiaryCard');
+    const taDiaryCard = document.getElementById('taDiaryCard');
+
+    const myDiaryListPanel = document.getElementById('myDiaryListPanel');
+    const backFromMyDiaryBtn = document.getElementById('backFromMyDiaryBtn');
+    const addMyDiaryBtn = document.getElementById('addMyDiaryBtn');
+    const myDiaryListContent = document.getElementById('myDiaryListContent');
+
+    const myDiaryEditPanel = document.getElementById('myDiaryEditPanel');
+    const backFromMyEditBtn = document.getElementById('backFromMyEditBtn');
+    const saveMyDiaryBtn = document.getElementById('saveMyDiaryBtn');
+    const myDiaryDate = document.getElementById('myDiaryDate');
+    const myDiaryTextarea = document.getElementById('myDiaryTextarea');
+    const aiGenerateMyDiaryBtn = document.getElementById('aiGenerateMyDiaryBtn');
+
+    const taSelectPanel = document.getElementById('taSelectPanel');
+    const backFromTaSelectBtn = document.getElementById('backFromTaSelectBtn');
+    const taSelectList = document.getElementById('taSelectList');
+
+    const taDiaryListPanel = document.getElementById('taDiaryListPanel');
+    const backFromTaListBtn = document.getElementById('backFromTaListBtn');
+    const generateTaDiaryBtn = document.getElementById('generateTaDiaryBtn');
+    const taDiaryListContent = document.getElementById('taDiaryListContent');
+    const taDiaryListTitle = document.getElementById('taDiaryListTitle');
+
+    const taDiaryDetailPanel = document.getElementById('taDiaryDetailPanel');
+    const backFromTaDetailBtn = document.getElementById('backFromTaDetailBtn');
+    const regenerateTaDiaryBtn = document.getElementById('regenerateTaDiaryBtn');
+    const taDiaryDate = document.getElementById('taDiaryDate');
+    const taDiaryContent = document.getElementById('taDiaryContent');
+
+    let currentEditingDate = null;        // 当前正在编辑的日期
+    let currentTaForDiary = null;         // 当前查看日记的角色
+
+    // ========== 浮标钟相关变量 ==========
+    const focusPanel = document.getElementById('focusPanel');
+    const closeFocusBtn = document.getElementById('closeFocusBtn');
+    const focusRoleList = document.getElementById('focusRoleList');
+    const startFocusBtn = document.getElementById('startFocusBtn');
+    const focusTimerPanel = document.getElementById('focusTimerPanel');
+    const focusTimerBg = document.getElementById('focusTimerBg');
+    const focusTimerAvatar = document.getElementById('focusTimerAvatar');
+    const focusTimerName = document.getElementById('focusTimerName');
+    const focusTimerDisplay = document.getElementById('focusTimerDisplay');
+    const focusPurposeDisplay = document.getElementById('focusPurposeDisplay');
+    const focusPauseBtn = document.getElementById('focusPauseBtn');
+    const focusStopBtn = document.getElementById('focusStopBtn');
+    const focusBackBtn = document.getElementById('focusBackBtn');
+    const focusCompletePanel = document.getElementById('focusCompletePanel');
+    const focusCompleteDuration = document.getElementById('focusCompleteDuration');
+    const focusCompletePurpose = document.getElementById('focusCompletePurpose');
+    const focusAiEvaluation = document.getElementById('focusAiEvaluation');
+    const focusCompleteDoneBtn = document.getElementById('focusCompleteDoneBtn');
+    const customDurationBtn = document.getElementById('customDurationBtn');
+    const customDurationInput = document.getElementById('customDurationInput');
+    const customMinutes = document.getElementById('customMinutes');
+    const applyCustomDurationBtn = document.getElementById('applyCustomDurationBtn');
+    const focusPurposeInput = document.getElementById('focusPurposeInput');
+
+    let selectedFocusRole = null;           // 选中的陪伴角色
+    let focusDuration = 25;                // 默认25分钟
+    let focusTimer = null;                 // setInterval 句柄
+    let focusRemainingSeconds = 0;
+    let focusPaused = false;
+    let focusCompletedNaturally = false;    // 是否正常结束（非手动停止）
+
+    function openMemoryPanel() {
+      loadProfilesFromStorage();
+      renderMemoryCards();
+      memoryPanel.classList.add('show');
+    }
+
+    function closeMemoryPanel() {
+      memoryPanel.classList.remove('show');
+    }
+
+    function openDiaryPanel() {
+      loadProfilesFromStorage();
+      diaryPanel.classList.add('show');
+    }
+
+    function renderMemoryCards() {
+      const cards = [];
+      myProfiles.forEach(user => {
+        const linkedTas = taProfiles.filter(ta => ta.linkedUser == user.id);
+        linkedTas.forEach(ta => {
+          const chatKey = `chat_${user.id}_${ta.id}`;
+          const chatHistory = localStorage.getItem(chatKey);
+          if (chatHistory) {
+            const messages = JSON.parse(chatHistory);
+            if (messages.length >= 10) { // 至少10条消息才显示
+              const memoryKey = `memory_${user.id}_${ta.id}`;
+              const memoryData = localStorage.getItem(memoryKey);
+              let lastUpdate = '从未总结';
+              if (memoryData) {
+                try {
+                  const data = JSON.parse(memoryData);
+                  lastUpdate = data.lastUpdate || '未知';
+                } catch(e) {}
+              }
+              let memoCount = 0;
+              if (memoryData) {
+                try {
+                  const data = JSON.parse(memoryData);
+                  memoCount = (data.memos || []).length;
+                } catch(e) {}
+              }
+              cards.push({
+                user: user,
+                ta: ta,
+                messageCount: messages.length,
+                lastUpdate: lastUpdate,
+                hasMemory: !!memoryData,
+                memoCount: memoCount
+              });
+            }
+          }
+        });
+      });
+
+      if (cards.length === 0) {
+        memoryCardList.innerHTML = '';
+        memoryEmpty.style.display = 'block';
+        return;
+      }
+
+      memoryEmpty.style.display = 'none';
+      let html = '';
+      cards.forEach(card => {
+        const avatarStyle = (card.ta.avatar && card.ta.avatar.startsWith('data:')) ? `background-image: url("${card.ta.avatar}"); background-size: cover;` : '';
+        const displayAvatar = !card.ta.avatar || !card.ta.avatar.startsWith('data:') ? (card.ta.avatar || '🌊') : '';
+        html += `
+          <div class="memory-card" data-user-id="${card.user.id}" data-ta-id="${card.ta.id}">
+            <div class="memory-card-avatar" style="${avatarStyle}">${displayAvatar}</div>
+            <div class="memory-card-info">
+              <div class="memory-card-name">${card.ta.name || '未命名'}</div>
+              <div class="memory-card-last">${card.hasMemory ? `📋 ${card.memoCount || 0} 条记忆` : '等待总结'} · ${card.messageCount}条对话</div>
+            </div>
+          </div>
+        `;
+      });
+      memoryCardList.innerHTML = html;
+
+      memoryCardList.querySelectorAll('.memory-card').forEach(cardEl => {
+        cardEl.addEventListener('click', () => {
+          const userId = cardEl.dataset.userId;
+          const taId = cardEl.dataset.taId;
+          const user = myProfiles.find(p => p.id == userId);
+          const ta = taProfiles.find(t => t.id == taId);
+          if (user && ta) {
+            openMemoryDetail(user, ta);
+          }
+        });
+      });
+    }
+
+    function openMemoryDetail(user, ta) {
+      currentMemoryRole = { user, ta };
+      memoryDetailTitle.textContent = `${ta.name || '角色'}的记忆`;
+      loadMemoryDetail();
+      memoryPanel.classList.remove('show');
+      memoryDetailPanel.classList.add('show');
+    }
+
+    function loadMemoryDetail() {
+      if (!currentMemoryRole) return;
+      const { user, ta } = currentMemoryRole;
+      const memoryKey = `memory_${user.id}_${ta.id}`;
+      const memoryData = localStorage.getItem(memoryKey);
+
+      if (memoryData) {
+        try {
+          currentMemoryData = JSON.parse(memoryData);
+          // 渲染备忘录列表
+          renderMemoList(currentMemoryData.memos || []);
+        } catch(e) {
+          console.error('解析记忆数据失败', e);
+          currentMemoryData = null;
+          renderMemoList([]);
+        }
+      } else {
+        currentMemoryData = null;
+        renderMemoList([]);
+      }
+
+      setMemoryEditMode(false);
+    }
+
+    // 确保重新总结按钮事件绑定（兼容异步渲染）
+    setTimeout(() => {
+      const btn = document.getElementById('regenerateMemoryBtn');
+      if (btn && !btn.hasClickListener) {
+        btn.replaceWith(btn.cloneNode(true));
+        const fresh = document.getElementById('regenerateMemoryBtn');
+        if (fresh) {
+          fresh.addEventListener('click', generateMemorySummary);
+          fresh.hasClickListener = true;
+        }
+      }
+    }, 30);
+
+    function renderMemoList(memos) {
+      if (!memoryDetailContent) return;
+      
+      if (memos.length === 0) {
+        memoryDetailContent.innerHTML = `
+          <div class="memory-summary">📭 还没有记忆事件，点击下方按钮让AI帮你整理</div>
+          <div class="memory-fields" style="display:none;"></div>
+          <div class="memory-actions" style="display:flex;">
+            <button class="memory-btn" id="regenerateMemoryBtn">🔄 重新总结</button>
+          </div>
+        `;
+        // 绑定按钮事件
+        const regenBtn = document.getElementById('regenerateMemoryBtn');
+        if (regenBtn) regenBtn.addEventListener('click', generateMemorySummary);
+        return;
+      }
+
+      // 按日期分组显示（每天一个区块）
+      let html = '';
+      memos.forEach((memo, index) => {
+        html += `
+          <div class="memory-card" style="flex-direction: column; align-items: flex-start; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span style="font-size: 18px;">📅</span>
+              <span style="font-weight: 600; color: #01415e;">${memo.date || '未知日期'}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span style="font-size: 16px;">📍</span>
+              <span style="color: #1a6f8f;">${memo.place || '未知地点'}</span>
+            </div>
+            <div style="display: flex; align-items: flex-start; gap: 8px;">
+              <span style="font-size: 16px;">📝</span>
+              <span style="color: #035c7c; line-height: 1.5;">${memo.event || '无事件描述'}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      // 保留编辑按钮和操作区，但隐藏原来的表单字段
+      memoryDetailContent.innerHTML = `
+        <div class="memory-summary" style="display:none;"></div>
+        <div style="max-height: 400px; overflow-y: auto; padding-right: 4px;">
+          ${html}
+        </div>
+        <div class="memory-fields" style="display:none;"></div>
+        <div class="memory-actions" style="display:flex; margin-top: 20px;">
+          <button class="memory-btn" id="regenerateMemoryBtn">🔄 重新总结</button>
+          <button class="memory-btn primary" id="addMemoManuallyBtn" style="display:none;">➕ 手动添加</button>
+        </div>
+      `;
+
+      // 重新绑定重新总结按钮事件
+      const newRegenBtn = document.getElementById('regenerateMemoryBtn');
+      if (newRegenBtn) {
+        // 移除之前可能绑定的监听器，用新元素替换
+        newRegenBtn.replaceWith(newRegenBtn.cloneNode(true));
+        const freshBtn = document.getElementById('regenerateMemoryBtn');
+        if (freshBtn) freshBtn.addEventListener('click', generateMemorySummary);
+      }
+    }
+
+    function setMemoryEditMode(editing) {
+      // 备忘录模式下禁用编辑，始终保持只读
+      isEditingMemory = false;
+      if (editMemoryBtn) editMemoryBtn.style.display = 'none';
+    }
+
+    async function generateMemorySummary() {
+      if (!currentMemoryRole) return;
+      const { user, ta } = currentMemoryRole;
+      const chatKey = `chat_${user.id}_${ta.id}`;
+      const chatHistory = localStorage.getItem(chatKey);
+      if (!chatHistory) {
+        alert('没有找到聊天记录');
+        return;
+      }
+
+      const messages = JSON.parse(chatHistory);
+      if (messages.length < 10) {
+        alert('对话记录太少，至少需要10条消息');
+        return;
+      }
+
+      const apiCfg = window.apiConfig;
+      if (!apiCfg.url || !apiCfg.key) {
+        alert('请先在锚点中配置API');
+        return;
+      }
+
+      // 取最近50条消息
+      const recentMessages = messages.slice(-50);
+      const conversationText = recentMessages.map(m => 
+        `${m.sender === 'user' ? user.name || '用户' : ta.name || '角色'}: ${m.content}`
+      ).join('\n');
+
+      const systemPrompt = `你是一个记忆总结助手。请根据以下对话记录，按日期提取角色${ta.name}与用户之间发生的重要事件，生成一份备忘录清单。
+
+注意：
+- 每条事件必须基于对话中实际提及的内容，不要编造。
+- 如果对话中没有明确时间或地点，可以根据上下文合理推测，如"某天下午"、"海边"。
+- 输出格式必须是严格的JSON数组，每个元素包含以下字段：
+  {
+    "date": "YYYY年MM月DD日 或 某天下午/夜晚",
+    "place": "事件发生地点",
+    "event": "简洁描述事件，20字以内"
+  }
+- 如果对话跨越多个场景，请输出多个事件条目。
+- 只输出JSON数组，不要任何其他文字。例如：[{"date":"...","place":"...","event":"..."}]
+
+现在请分析以下对话并输出备忘录列表：`;
+
+      const userMessage = `角色人设：${ta.persona || '无'}\n用户人设：${user.extra || '无'}\n\n对话记录：\n${conversationText}`;
+
+      try {
+        const response = await fetch(apiCfg.url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiCfg.key}`
+          },
+          body: JSON.stringify({
+            model: apiCfg.model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userMessage }
+            ],
+            temperature: 0.7,
+            max_tokens: 300
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`API错误 ${response.status}`);
+        }
+
+        const data = await response.json();
+        const aiOutput = data.choices?.[0]?.message?.content || '';
+        if (!aiOutput) throw new Error('API返回内容为空');
+
+        let memoList = [];
+        try {
+          const jsonStr = aiOutput.replace(/```json\n?|\n?```/g, '').trim();
+          memoList = JSON.parse(jsonStr);
+          // 确保是数组
+          if (!Array.isArray(memoList)) memoList = [];
+        } catch (e) {
+          console.warn('AI返回非JSON格式，使用降级', aiOutput);
+          memoList = [{
+            date: '最近',
+            place: '对话中',
+            event: aiOutput.substring(0, 50) || '暂无事件'
+          }];
+        }
+
+        // 保存记忆数据
+        const memoryData = {
+          memos: memoList,                    // 备忘录数组
+          lastUpdate: new Date().toLocaleString('zh-CN', { hour12: false }),
+          messageCount: messages.length
+        };
+        const memoryKey = `memory_${user.id}_${ta.id}`;
+        localStorage.setItem(memoryKey, JSON.stringify(memoryData));
+
+        currentMemoryData = memoryData;
+        loadMemoryDetail();
+        alert('记忆总结完成！');
+
+      } catch (error) {
+        console.error('生成记忆总结失败:', error);
+        alert(`生成失败: ${error.message}`);
+      }
+    }
+
+    // 打开我的日记列表
+    function openMyDiaryList() {
+      if (!currentUserProfile) {
+        alert('请先在声呐圈选择分身');
+        return;
+      }
+      renderMyDiaryList();
+      diaryPanel.classList.remove('show');
+      myDiaryListPanel.classList.add('show');
+    }
+
+    // 渲染我的日记列表
+    function renderMyDiaryList() {
+      const key = `diary_user_${currentUserProfile.id}`;
+      const saved = localStorage.getItem(key);
+      const diaries = saved ? JSON.parse(saved) : {};
+      const dates = Object.keys(diaries).sort().reverse();
+      
+      if (dates.length === 0) {
+        myDiaryListContent.innerHTML = `<div style="text-align:center; padding:40px; color:#1a6f8f;">🌊 还没有日记，点击右上角笔按钮写一篇吧</div>`;
+        return;
+      }
+      let html = '';
+      dates.forEach(date => {
+        const diary = diaries[date];
+        const preview = diary.content.replace(/\n/g, ' ').substring(0, 40) + '...';
+        html += `
+          <div class="diary-list-item" data-date="${date}">
+            <div class="diary-list-date">📅 ${date}</div>
+            <div class="diary-list-preview">${preview}</div>
+          </div>
+        `;
+      });
+      myDiaryListContent.innerHTML = html;
+      myDiaryListContent.querySelectorAll('.diary-list-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const date = el.dataset.date;
+          openMyDiaryEditor(date);
+        });
+      });
+    }
+
+    // 打开编辑器（新增或编辑）
+    function openMyDiaryEditor(date = null) {
+      const today = new Date().toLocaleDateString('zh-CN').replace(/\//g, '年').replace(/\//g, '月') + '日';
+      currentEditingDate = date || today;
+      myDiaryDate.textContent = currentEditingDate;
+      
+      if (date) {
+        const key = `diary_user_${currentUserProfile.id}`;
+        const saved = localStorage.getItem(key);
+        const diaries = saved ? JSON.parse(saved) : {};
+        myDiaryTextarea.value = diaries[date]?.content || '';
+        myDiaryEditTitle.textContent = '编辑日记';
+      } else {
+        myDiaryTextarea.value = '';
+        myDiaryEditTitle.textContent = '写日记';
+      }
+      myDiaryListPanel.classList.remove('show');
+      myDiaryEditPanel.classList.add('show');
+    }
+
+    // 保存我的日记
+    function saveMyDiary() {
+      const content = myDiaryTextarea.value.trim();
+      if (!content) { alert('日记内容不能为空'); return; }
+      const key = `diary_user_${currentUserProfile.id}`;
+      const saved = localStorage.getItem(key);
+      const diaries = saved ? JSON.parse(saved) : {};
+      diaries[currentEditingDate] = {
+        content: content,
+        lastModified: new Date().toISOString()
+      };
+      localStorage.setItem(key, JSON.stringify(diaries));
+      alert('日记已保存');
+      
+      // 如果有当前聊天的角色，触发 AI 回应日记
+      if (currentChatRole && currentChatRole.linkedUser == currentUserProfile.id) {
+        generateTaDiaryResponse(currentEditingDate, content);
+      }
+      
+      myDiaryEditPanel.classList.remove('show');
+      myDiaryListPanel.classList.add('show');
+      renderMyDiaryList();
+    }
+
+    // AI 帮写我的日记（基于当日对话）
+    async function aiGenerateMyDiary() {
+      if (!currentChatRole) { alert('请先进入声呐圈与角色对话'); return; }
+      const todayConv = getTodayConversation(currentUserProfile.id, currentChatRole.id);
+      if (todayConv.length === 0) { alert('今天还没有对话呢，聊几句再写日记吧'); return; }
+      
+      const convText = todayConv.map(m => `${m.sender==='user'?currentUserProfile.name:currentChatRole.name}: ${m.content}`).join('\n');
+      const systemPrompt = `你是一个日记助手。请以用户${currentUserProfile.name}的口吻，根据今日对话写一篇日记。日期：${currentEditingDate}。用户人设：${currentUserProfile.extra || '无'}。语气自然，内容基于对话。500字左右。只输出日记正文。`;
+      const userPrompt = `今日对话：\n${convText}`;
+      
+      try {
+        myDiaryTextarea.value = '✨ ta正在写...';
+        const reply = await callAI(systemPrompt, userPrompt);
+        myDiaryTextarea.value = reply;
+      } catch(e) {
+        alert('生成失败：' + e.message);
+        myDiaryTextarea.value = '';
+      }
+    }
+
+    // AI 回应日记（角色写回应日记）
+    async function generateTaDiaryResponse(date, userDiaryContent) {
+      if (!currentChatRole) return;
+      const key = `diary_ta_${currentChatRole.id}`;
+      const saved = localStorage.getItem(key);
+      const taDiaries = saved ? JSON.parse(saved) : {};
+      
+      const systemPrompt = `你是${currentChatRole.name}，${currentChatRole.persona || ''}。你看到了用户写的日记，请以角色口吻写一篇回应日记。日期：${date}。用户日记内容：${userDiaryContent}。保持人设，表达对用户日记的感受或回应。50字左右。只输出日记正文。`;
+      
+      try {
+        const reply = await callAI(systemPrompt, '');
+        taDiaries[date] = {
+          content: reply,
+          generatedBy: 'ai',
+          lastModified: new Date().toISOString()
+        };
+        localStorage.setItem(key, JSON.stringify(taDiaries));
+        console.log('收到ta的回应');
+      } catch(e) {
+        console.error('ta的回应好像走失了，再试试看', e);
+      }
+    }
+
+    function saveMemoryEdits() {
+      // 备忘录模式下暂不支持手动编辑，直接保存当前数据即可
+      if (!currentMemoryData || !currentMemoryRole) return;
+      const { user, ta } = currentMemoryRole;
+      const memoryKey = `memory_${user.id}_${ta.id}`;
+      localStorage.setItem(memoryKey, JSON.stringify(currentMemoryData));
+      alert('记忆已保存！');
+    }
+
+    // 打开TA选择页
+    function openTaSelectForDiary() {
+      if (!currentUserProfile) {
+        alert('请先在声呐圈选择分身');
+        return;
+      }
+      renderTaSelectList();
+      diaryPanel.classList.remove('show');
+      taSelectPanel.classList.add('show');
+    }
+
+    function renderTaSelectList() {
+      const linkedTas = taProfiles.filter(t => t.linkedUser == currentUserProfile.id);
+      if (linkedTas.length === 0) {
+        taSelectList.innerHTML = `<div style="padding:20px;text-align:center;color:#1a6f8f;">🌊 还没有关联的角色</div>`;
+        return;
+      }
+      let html = '';
+      linkedTas.forEach(ta => {
+        const avatarStyle = (ta.avatar && ta.avatar.startsWith('data:')) ? `background-image: url("${ta.avatar}"); background-size: cover;` : '';
+        html += `
+          <div class="contact-item" data-ta-id="${ta.id}">
+            <div class="contact-avatar" style="${avatarStyle}">${!ta.avatar || !ta.avatar.startsWith('data:') ? (ta.avatar || '🌊') : ''}</div>
+            <div class="contact-info"><div class="contact-name">${ta.name || '未命名'}</div></div>
+          </div>
+        `;
+      });
+      taSelectList.innerHTML = html;
+      taSelectList.querySelectorAll('.contact-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const taId = el.dataset.taId;
+          currentTaForDiary = taProfiles.find(t => t.id == taId);
+          openTaDiaryList();
+        });
+      });
+    }
+
+    function openTaDiaryList() {
+      taDiaryListTitle.textContent = `${currentTaForDiary.name} 的日记`;
+      renderTaDiaryList();
+      taSelectPanel.classList.remove('show');
+      taDiaryListPanel.classList.add('show');
+    }
+
+    function renderTaDiaryList() {
+      const key = `diary_ta_${currentTaForDiary.id}`;
+      const saved = localStorage.getItem(key);
+      const diaries = saved ? JSON.parse(saved) : {};
+      const dates = Object.keys(diaries).sort().reverse();
+      
+      if (dates.length === 0) {
+        taDiaryListContent.innerHTML = `<div style="text-align:center; padding:40px; color:#1a6f8f;">🌊 还没有日记，点击右上角笔按钮让AI写一篇</div>`;
+        return;
+      }
+      let html = '';
+      dates.forEach(date => {
+        const diary = diaries[date];
+        const preview = diary.content.replace(/\n/g, ' ').substring(0, 40) + '...';
+        html += `
+          <div class="diary-list-item" data-date="${date}">
+            <div class="diary-list-date">📅 ${date}</div>
+            <div class="diary-list-preview">${preview}</div>
+          </div>
+        `;
+      });
+      taDiaryListContent.innerHTML = html;
+      taDiaryListContent.querySelectorAll('.diary-list-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const date = el.dataset.date;
+          openTaDiaryDetail(date);
+        });
+      });
+    }
+
+    function openTaDiaryDetail(date) {
+      const key = `diary_ta_${currentTaForDiary.id}`;
+      const saved = localStorage.getItem(key);
+      const diaries = saved ? JSON.parse(saved) : {};
+      const diary = diaries[date];
+      taDiaryDate.textContent = date;
+      taDiaryContent.textContent = diary?.content || '暂无内容';
+      taDiaryDetailTitle.textContent = `${currentTaForDiary.name} · ${date}`;
+      taDiaryListPanel.classList.remove('show');
+      taDiaryDetailPanel.classList.add('show');
+    }
+
+    // AI 生成角色日记（基于当日对话）
+    async function aiGenerateTaDiary() {
+      if (!currentTaForDiary) return;
+      const today = new Date().toLocaleDateString('zh-CN').replace(/\//g, '年').replace(/\//g, '月') + '日';
+      const todayConv = getTodayConversation(currentUserProfile.id, currentTaForDiary.id);
+      if (todayConv.length === 0) { alert('今天还没有对话记录'); return; }
+      
+      const convText = todayConv.map(m => `${m.sender==='user'?currentUserProfile.name:currentTaForDiary.name}: ${m.content}`).join('\n');
+      const systemPrompt = `你是${currentTaForDiary.name}，${currentTaForDiary.persona || ''}。请根据今日对话写一篇日记。日期：${today}。语气符合人设，内容基于对话，表达内心感受。500字左右。只输出日记正文。`;
+      
+      try {
+        const reply = await callAI(systemPrompt, `今日对话：\n${convText}`);
+        const key = `diary_ta_${currentTaForDiary.id}`;
+        const saved = localStorage.getItem(key);
+        const diaries = saved ? JSON.parse(saved) : {};
+        diaries[today] = { content: reply, generatedBy: 'ai', lastModified: new Date().toISOString() };
+        localStorage.setItem(key, JSON.stringify(diaries));
+        alert('日记出现了');
+        renderTaDiaryList();
+      } catch(e) {
+        alert('生成失败：' + e.message);
+      }
+    }
+
+    let myProfiles = [];
+    let taProfiles = [];
+    const profilePanel = document.getElementById('profilePanel');
+    const myProfileList = document.getElementById('myProfileList');
+    const taProfileList = document.getElementById('taProfileList');
+    const profileTabs = document.querySelectorAll('[data-profile-tab]');
+    const myProfilePage = document.getElementById('myProfilePage');
+    const taProfilePage = document.getElementById('taProfilePage');
+    const closeProfileBtn = document.getElementById('closeProfileBtn');
+    const memoryDetailContent = document.getElementById('memoryDetailContent');
+
+    function loadProfilesFromStorage() {
+      const savedMy = localStorage.getItem('deepsea_my_profiles');
+      if (savedMy) try { myProfiles = JSON.parse(savedMy); } catch(e){}
+      const savedTa = localStorage.getItem('deepsea_ta_profiles');
+      if (savedTa) try { taProfiles = JSON.parse(savedTa); } catch(e){}
+    }
+    function saveMyProfiles() { localStorage.setItem('deepsea_my_profiles', JSON.stringify(myProfiles)); }
+    function saveTaProfiles() { localStorage.setItem('deepsea_ta_profiles', JSON.stringify(taProfiles)); }
+
+    // 获取当天的对话记录（基于时间戳）
+    function getTodayConversation(userId, taId) {
+      const chatKey = `chat_${userId}_${taId}`;
+      const saved = localStorage.getItem(chatKey);
+      if (!saved) return [];
+      const allMessages = JSON.parse(saved);
+      const today = new Date().toLocaleDateString('zh-CN');
+      return allMessages.filter(msg => {
+        const msgDate = new Date(msg.timestamp).toLocaleDateString('zh-CN');
+        return msgDate === today;
+      });
+    }
+
+    // 统一 AI 调用封装
+    async function callAI(systemPrompt, userPrompt, options = {}) {
+      const apiCfg = window.apiConfig;
+      if (!apiCfg.url || !apiCfg.key) throw new Error('请先在锚点中配置API');
+      const response = await fetch(apiCfg.url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiCfg.key}`
+        },
+        body: JSON.stringify({
+          model: apiCfg.model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: options.temperature || 0.8,
+          max_tokens: options.maxTokens || 300
+        })
+      });
+      if (!response.ok) {
+        const err = await response.text();
+        throw new Error(`API 错误 ${response.status}: ${err}`);
+      }
+      const data = await response.json();
+      return data.choices?.[0]?.message?.content || data.choices?.[0]?.text || '';
+    }
+
+//以下是我的档案部分
+  function renderMyProfiles() {
+  if (!myProfileList) {
+    console.error('myProfileList 未找到');
+    return;
+  }
+  if (myProfiles.length === 0) {
+    myProfileList.innerHTML = `<div class="profile-card" style="text-align:center; opacity:0.7;">✨ 还没有分身人设，点击下方新增 ✨</div>`;
+    return;
+  }
+  let html = '';
+  myProfiles.forEach((p, index) => {
+    // 判断头像是否为 Base64 图片
+    const isImage = p.avatar && p.avatar.startsWith('data:');
+    const bgStyle = isImage ? `background-image: url("${p.avatar}"); background-size: cover; background-position: center;` : '';
+    const displayContent = isImage ? '' : (p.avatar || '🧜');
+    
+    html += `<div class="profile-card" data-my-id="${p.id}">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>🧜 ${p.name || '未命名'}</h3>
+        <button class="remove-my-btn" data-my-index="${index}" style="background:none;border:none;font-size:20px;cursor:pointer;">🗑️</button>
+      </div>
+      <div class="avatar-upload">
+        <div class="avatar-preview" id="myAvatarPreview_${index}" style="${bgStyle}">${displayContent}</div>
+        <input type="file" class="my-avatar-input" data-my-index="${index}" accept="image/*" style="display:none;" id="myAvatarInput_${index}">
+        <button type="button" class="upload-avatar-btn" data-my-index="${index}" style="padding: 10px 16px; background: rgba(255,255,255,0.6); border-radius: 30px; border: none; color: #035c7c; cursor:pointer;">📷 上传头像</button>
+      </div>
+      <div class="profile-field"><label>姓名</label><input type="text" class="my-name-input" data-my-index="${index}" value="${p.name || ''}"></div>
+      <div class="profile-field"><label>年龄</label><input type="text" class="my-age-input" data-my-index="${index}" value="${p.age || ''}"></div>
+      <div class="profile-field"><label>性别</label><input type="text" class="my-gender-input" data-my-index="${index}" value="${p.gender || ''}"></div>
+      <div class="profile-field"><label>补充人设</label><textarea class="my-extra-input" data-my-index="${index}">${p.extra || ''}</textarea></div>
+       <div class="profile-field" style="display: flex; justify-content: flex-end; margin-top: 8px;">
+        <span style="font-size: 11px; color: #1a6f8f; margin-right: 8px;">✨ 已自动保存</span>
+        <button type="button" class="manual-save-my-btn" data-my-index="${index}" style="background: rgba(255,255,255,0.6); border: none; padding: 6px 12px; border-radius: 30px; font-size: 12px; color: #035c7c; cursor: pointer;">💾 立即保存</button>
+      </div>
+
+
+    </div>`;
+  });
+  myProfileList.innerHTML = html;
+  attachMyProfileEvents();
+}
+//以下是ta的档案部分function
+    function renderTaProfiles() {
+  if (!taProfileList) return;
+  if (taProfiles.length === 0) {
+    taProfileList.innerHTML = `<div class="profile-card" style="text-align:center; opacity:0.7;">🌊 还没有角色档案，点击下方新增 🌊</div>`;
+    return;
+  }
+  let html = '';
+  taProfiles.forEach((p, index) => {
+    const myOptions = myProfiles.map(m => `<option value="${m.id}" ${p.linkedUser === m.id ? 'selected' : ''}>${m.name || '未命名'}</option>`).join('');
+    const isImage = p.avatar && p.avatar.startsWith('data:');
+    const bgStyle = isImage ? `background-image: url("${p.avatar}"); background-size: cover; background-position: center;` : '';
+    const displayContent = isImage ? '' : (p.avatar || '🌊');
+    
+    html += `<div class="profile-card" data-ta-id="${p.id}">
+      <div style="display:flex; justify-content:space-between;">
+        <h3>🌊 ${p.name || '未命名'}</h3>
+        <button class="remove-ta-btn" data-ta-index="${index}" style="background:none;border:none;font-size:20px;cursor:pointer;">🗑️</button>
+      </div>
+      <div class="avatar-upload">
+        <div class="avatar-preview" id="taAvatarPreview_${index}" style="${bgStyle}">${displayContent}</div>
+        <input type="file" class="ta-avatar-input" data-ta-index="${index}" accept="image/*" style="display:none;" id="taAvatarInput_${index}">
+        <button type="button" class="upload-avatar-btn" data-ta-index="${index}" style="padding: 10px 16px; background: rgba(255,255,255,0.6); border-radius: 30px; border: none; color: #035c7c; cursor:pointer;">📷 上传头像</button>
+      </div>
+      <div class="profile-field"><label>姓名</label><input type="text" class="ta-name-input" data-ta-index="${index}" value="${p.name || ''}"></div>
+      <div class="profile-field"><label>年龄</label><input type="text" class="ta-age-input" data-ta-index="${index}" value="${p.age || ''}"></div>
+      <div class="profile-field"><label>性别</label><input type="text" class="ta-gender-input" data-ta-index="${index}" value="${p.gender || ''}"></div>
+      <div class="profile-field"><label>世界观背景</label><textarea class="ta-world-input" data-ta-index="${index}">${p.world || ''}</textarea></div>
+      <div class="profile-field"><label>人设</label><textarea class="ta-persona-input" data-ta-index="${index}">${p.persona || ''}</textarea></div>
+      <div class="profile-field"><label>关联用户分身</label><select class="ta-link-input" data-ta-index="${index}"><option value="">不关联</option>${myOptions}</select></div>
+      <div class="profile-field"><label>初始好感度</label><input type="text" class="ta-initfavor-input" data-ta-index="${index}" value="${p.initFavor || ''}"></div>
+      <div class="profile-field"><label>阶段性好感表现</label><div class="favor-list" data-ta-index="${index}"></div><button class="add-favor-btn" data-ta-index="${index}" style="background:none;border:1px dashed;border-radius:30px;padding:6px;margin-top:6px;">➕ 添加阶段</button></div>
+      <div class="profile-field"><label>说话方式 (供AI学习)</label><textarea class="ta-speech-input" data-ta-index="${index}" placeholder="例如：'嗯... 我会陪着你的。' 每行一句">${p.speechExamples || ''}</textarea></div>
+       <div class="profile-field" style="display: flex; justify-content: flex-end; margin-top: 8px;">
+        <span style="font-size: 11px; color: #1a6f8f; margin-right: 8px;">✨ 已自动保存</span>
+        <button type="button" class="manual-save-ta-btn" data-ta-index="${index}" style="background: rgba(255,255,255,0.6); border: none; padding: 6px 12px; border-radius: 30px; font-size: 12px; color: #035c7c; cursor: pointer;">💾 立即保存</button>
+      </div>
+
+
+    </div>`;
+  });
+  taProfileList.innerHTML = html;
+  taProfiles.forEach((p, idx) => renderFavorList(idx, p.favorStages || []));
+  attachTaProfileEvents();
+}
+
+    function renderFavorList(taIndex, stages) {
+      const container = document.querySelector(`.favor-list[data-ta-index="${taIndex}"]`);
+      if (!container) return;
+      let html = '';
+      stages.forEach((s, i) => {
+        html += `<div class="favor-item"><input type="text" placeholder="好感范围/阶段" value="${s.range || ''}" class="favor-range" data-ta-index="${taIndex}" data-favor-index="${i}"><input type="text" placeholder="表现描述" value="${s.desc || ''}" class="favor-desc" data-ta-index="${taIndex}" data-favor-index="${i}"><button class="remove-favor" data-ta-index="${taIndex}" data-favor-index="${i}">✕</button></div>`;
+      });
+      container.innerHTML = html;
+      container.querySelectorAll('.remove-favor').forEach(btn => btn.addEventListener('click', (e) => {
+        const ti = btn.dataset.taIndex; const fi = btn.dataset.favorIndex;
+        if (!taProfiles[ti]) return;
+        taProfiles[ti].favorStages = taProfiles[ti].favorStages || [];
+        taProfiles[ti].favorStages.splice(fi, 1);
+        saveTaProfiles(); renderTaProfiles();
+      }));
+      container.closest('.profile-card')?.querySelector('.add-favor-btn')?.addEventListener('click', () => {
+        if (!taProfiles[taIndex]) return;
+        taProfiles[taIndex].favorStages = taProfiles[taIndex].favorStages || [];
+        taProfiles[taIndex].favorStages.push({ range: '', desc: '' });
+        saveTaProfiles(); renderTaProfiles();
+      });
+    }
+//以下是替换我的档案内容
+function attachMyProfileEvents() {
+  // 文本/下拉框变化时保存
+  document.querySelectorAll('[data-my-index]').forEach(el => el.addEventListener('change', updateMyProfileFromDOM));
+  
+  // 删除按钮
+  document.querySelectorAll('.remove-my-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    const idx = btn.dataset.myIndex; 
+    myProfiles.splice(idx, 1); 
+    saveMyProfiles(); 
+    renderMyProfiles();
+  }));
+  
+  // 上传头像按钮触发文件选择
+  document.querySelectorAll('.upload-avatar-btn[data-my-index]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.myIndex;
+      const fileInput = document.getElementById(`myAvatarInput_${idx}`);
+      if (fileInput) fileInput.click();
+    });
+  });
+  
+  // 文件选择后读取并保存
+  document.querySelectorAll('.my-avatar-input').forEach(input => {
+    // 移除之前的监听器，避免重复绑定（重要！）
+    input.removeEventListener('change', handleMyAvatarChange);
+    input.addEventListener('change', handleMyAvatarChange);
+  });
+  
+  // 手动保存按钮（我的档案）
+  document.querySelectorAll('.manual-save-my-btn').forEach(btn => {
+    btn.removeEventListener('click', handleManualSaveMy);
+    btn.addEventListener('click', handleManualSaveMy);
+  });
+}
+
+// 我的档案头像上传处理函数（独立出来避免重复绑定）
+function handleMyAvatarChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const input = e.target;
+  const idx = input.dataset.myIndex;
+  const reader = new FileReader();
+  
+  reader.onload = (ev) => {
+    try {
+      // 保存到数据
+      myProfiles[idx].avatar = ev.target.result;
+      
+      // 更新预览
+      const preview = document.getElementById(`myAvatarPreview_${idx}`);
+      if (preview) {
+        preview.style.backgroundImage = `url("${ev.target.result}")`;
+        preview.style.backgroundSize = 'cover';
+        preview.style.backgroundPosition = 'center';
+        preview.textContent = '';
+      }
+      
+      saveMyProfiles();
+      console.log('✅ 我的头像已保存', myProfiles[idx].avatar);
+      
+      // 如果当前选中的分身正好是这个，更新聊天界面中的用户头像
+      if (currentUserProfile && currentUserProfile.id === myProfiles[idx].id) {
+        currentUserProfile.avatar = ev.target.result;
+        // 如果聊天详情页正在显示，刷新消息列表以更新头像
+        if (chatDetailView && chatDetailView.style.display === 'flex') {
+          renderMessages();
+        }
+      }
+    } catch (e) {
+      console.error('我的头像保存失败', e);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// 手动保存处理函数
+function handleManualSaveMy(e) {
+  try {
+    updateMyProfileFromDOM();
+    saveMyProfiles();
+    alert('✅ 分身档案已保存');
+  } catch(e) {
+    console.error('保存失败', e);
+  }
+}
+
+//以下是替换他的文档内容
+function attachTaProfileEvents() {
+  document.querySelectorAll('[data-ta-index]').forEach(el => el.addEventListener('change', updateTaProfileFromDOM));
+  
+  document.querySelectorAll('.remove-ta-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    const idx = btn.dataset.taIndex; 
+    taProfiles.splice(idx, 1); 
+    saveTaProfiles(); 
+    renderTaProfiles();
+  }));
+  
+  // 上传头像按钮触发文件选择
+  document.querySelectorAll('.upload-avatar-btn[data-ta-index]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.taIndex;
+      const fileInput = document.getElementById(`taAvatarInput_${idx}`);
+      if (fileInput) fileInput.click();
+    });
+  });
+  
+  // 文件选择后读取并保存
+  document.querySelectorAll('.ta-avatar-input').forEach(input => {
+    input.removeEventListener('change', handleTaAvatarChange);
+    input.addEventListener('change', handleTaAvatarChange);
+  });
+  
+  // 手动保存按钮（TA的档案）
+  document.querySelectorAll('.manual-save-ta-btn').forEach(btn => {
+    btn.removeEventListener('click', handleManualSaveTa);
+    btn.addEventListener('click', handleManualSaveTa);
+  });
+}
+
+// TA档案头像上传处理函数
+function handleTaAvatarChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const input = e.target;
+  const idx = input.dataset.taIndex;
+  const reader = new FileReader();
+  
+  reader.onload = (ev) => {
+    try {
+      // 保存到数据
+      taProfiles[idx].avatar = ev.target.result;
+      
+      // 更新预览
+      const preview = document.getElementById(`taAvatarPreview_${idx}`);
+      if (preview) {
+        preview.style.backgroundImage = `url("${ev.target.result}")`;
+        preview.style.backgroundSize = 'cover';
+        preview.style.backgroundPosition = 'center';
+        preview.textContent = '';
+      }
+      
+      saveTaProfiles();
+      renderTaProfiles(); // 立即刷新显示
+      console.log('✅ 角色头像已保存', taProfiles[idx].avatar);
+      
+      // 如果当前聊天角色正好是这个，更新聊天界面中的角色头像
+      if (currentChatRole && currentChatRole.id === taProfiles[idx].id) {
+        currentChatRole.avatar = ev.target.result;
+        
+        // 更新聊天头部头像
+        if (chatDetailAvatar) {
+          chatDetailAvatar.style.backgroundImage = `url("${ev.target.result}")`;
+          chatDetailAvatar.style.backgroundSize = 'cover';
+          chatDetailAvatar.style.backgroundPosition = 'center';
+          chatDetailAvatar.textContent = '';
+        }
+        
+        // 更新消息列表中的头像
+        if (chatDetailView && chatDetailView.style.display === 'flex') {
+          renderMessages();
+        }
+      }
+    } catch (e) {
+      console.error('角色头像保存失败', e);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// 手动保存处理函数
+function handleManualSaveTa(e) {
+  const idx = e.target.dataset.taIndex;
+  updateTaProfileFromDOM();
+  saveTaProfiles();
+  alert('✅ 角色档案已保存');
+}
+
+    //我的档案
+function updateMyProfileFromDOM() {
+  myProfiles.forEach((p, idx) => {
+    const nameEl = document.querySelector(`.my-name-input[data-my-index="${idx}"]`);
+    const ageEl = document.querySelector(`.my-age-input[data-my-index="${idx}"]`);
+    const genderEl = document.querySelector(`.my-gender-input[data-my-index="${idx}"]`);
+    const extraEl = document.querySelector(`.my-extra-input[data-my-index="${idx}"]`);
+    if (nameEl) p.name = nameEl.value;
+    if (ageEl) p.age = ageEl.value;
+    if (genderEl) p.gender = genderEl.value;
+    if (extraEl) p.extra = extraEl.value;
+    // 注意：头像已通过上传事件单独保存，这里不覆盖
+  });
+  saveMyProfiles();
+}
+
+    //他的档案
+function updateTaProfileFromDOM() {
+  taProfiles.forEach((p, idx) => {
+    const nameEl = document.querySelector(`.ta-name-input[data-ta-index="${idx}"]`);
+    const ageEl = document.querySelector(`.ta-age-input[data-ta-index="${idx}"]`);
+    const genderEl = document.querySelector(`.ta-gender-input[data-ta-index="${idx}"]`);
+    const worldEl = document.querySelector(`.ta-world-input[data-ta-index="${idx}"]`);
+    const personaEl = document.querySelector(`.ta-persona-input[data-ta-index="${idx}"]`);
+    const linkEl = document.querySelector(`.ta-link-input[data-ta-index="${idx}"]`);
+    const initFavorEl = document.querySelector(`.ta-initfavor-input[data-ta-index="${idx}"]`);
+    const speechEl = document.querySelector(`.ta-speech-input[data-ta-index="${idx}"]`);
+    if (nameEl) p.name = nameEl.value;
+    if (ageEl) p.age = ageEl.value;
+    if (genderEl) p.gender = genderEl.value;
+    if (worldEl) p.world = worldEl.value;
+    if (personaEl) p.persona = personaEl.value;
+    if (linkEl) p.linkedUser = linkEl.value ? Number(linkEl.value) : '';
+    if (initFavorEl) p.initFavor = initFavorEl.value;
+    if (speechEl) p.speechExamples = speechEl.value;
+    
+    const favorRanges = document.querySelectorAll(`.favor-range[data-ta-index="${idx}"]`);
+    const favorDescs = document.querySelectorAll(`.favor-desc[data-ta-index="${idx}"]`);
+    p.favorStages = []; 
+    favorRanges.forEach((r, i) => p.favorStages.push({ range: r.value, desc: favorDescs[i]?.value || '' }));
+  });
+  saveTaProfiles();
+}
+
+
+    function openProfilePanel() {
+      loadProfilesFromStorage();
+      renderMyProfiles(); renderTaProfiles();
+      profilePanel.classList.add('show');
+    }
+    function closeProfilePanel() { 
+      profilePanel.classList.remove('show');
+      // 关闭档案面板时重新加载档案数据到内存，确保与localStorage同步
+      loadProfilesFromStorage();
+      // 如果当前在聊天中，更新currentUserProfile和currentChatRole
+      if (currentUserProfile) {
+        const updatedUser = myProfiles.find(p => p.id === currentUserProfile.id);
+        if (updatedUser) currentUserProfile = updatedUser;
+      }
+      if (currentChatRole) {
+        const updatedRole = taProfiles.find(t => t.id === currentChatRole.id);
+        if (updatedRole) currentChatRole = updatedRole;
+        // 重新渲染消息，以显示最新的头像
+        if (chatDetailView && chatDetailView.style.display === 'flex') {
+          renderMessages();
+        }
+      }
+    }
+
+    document.getElementById('addMyProfileBtn')?.addEventListener('click', () => {
+      myProfiles.push({ id: Date.now() + Math.random(), avatar: '🧜', name: '', age: '', gender: '', extra: '' });
+      saveMyProfiles(); renderMyProfiles();
+    });
+    document.getElementById('addTaProfileBtn')?.addEventListener('click', () => {
+      taProfiles.push({ id: Date.now() + Math.random(), avatar: '🌊', name: '', age: '', gender: '', world: '', persona: '', linkedUser: '', initFavor: '', favorStages: [], speechExamples: '' });
+      saveTaProfiles(); renderTaProfiles();
+    });
+
+    profileTabs.forEach(tab => tab.addEventListener('click', () => {
+      const target = tab.dataset.profileTab;
+      profileTabs.forEach(t => t.classList.remove('active')); tab.classList.add('active');
+      if (target === 'my') { myProfilePage.classList.add('active'); taProfilePage.classList.remove('active'); }
+      else { taProfilePage.classList.add('active'); myProfilePage.classList.remove('active'); }
+    }));
+    closeMemoryBtn.addEventListener('click', closeMemoryPanel);
+    memoryPanel.addEventListener('click', (e) => { if (e.target === memoryPanel) closeMemoryPanel(); });
+
+    backToMemoryBtn.addEventListener('click', () => {
+      memoryDetailPanel.classList.remove('show');
+      memoryPanel.classList.add('show');
+      renderMemoryCards();
+    });
+
+    editMemoryBtn.addEventListener('click', () => {
+      setMemoryEditMode(!isEditingMemory);
+    });
+
+    regenerateMemoryBtn.addEventListener('click', generateMemorySummary);
+    saveMemoryBtn.addEventListener('click', saveMemoryEdits);
+
+    // ========== 渲染App与导航 ==========
+    function renderApps() {
+      gridPage1.innerHTML = ''; gridPage2.innerHTML = '';
+      appsData.forEach((app) => {
+        const item = document.createElement('div'); item.className = 'app-item';
+        item.innerHTML = `<div class="app-icon">${app.icon}</div><div class="app-name">${app.name}</div>`;
+        item.addEventListener('click', () => showDetailCard({ icon: app.icon, name: app.name, slogan: app.slogan, action: app.action }));
+        (app.page === 1 ? gridPage1 : gridPage2).appendChild(item);
+      });
+    }
+
+    function initNavigation() {
+      navItems.forEach((item, idx) => {
+        item.addEventListener('click', () => {
+          navItems.forEach(n => n.classList.remove('active')); item.classList.add('active');
+          const nav = navItemsData[idx];
+          showDetailCard({ icon: nav.icon, name: nav.label, slogan: nav.fullSlogan, key: nav.key });
+        });
+      });
+      navItems[0].classList.add('active');
+    }
+
+    // ========== 页面滑动 ==========
+    function slideToPage(index) {
+      pagesContainer.style.transform = index === 0 ? 'translateX(0%)' : 'translateX(-50%)';
+      currentPage = index; updateDots();
+    }
+    function updateDots() {
+      document.querySelectorAll('#page1 .dot').forEach((d, i) => d.classList.toggle('active', i === 0 && currentPage === 0));
+      document.querySelectorAll('#page2 .dot').forEach((d, i) => d.classList.toggle('active', i === 1 && currentPage === 1));
+    }
+
+    let touchStartX = 0;
+    document.querySelector('.app-screen').addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX, { passive: true });
+    document.querySelector('.app-screen').addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 50) {
+        if (diff < 0 && currentPage === 0) slideToPage(1);
+        else if (diff > 0 && currentPage === 1) slideToPage(0);
+      }
+    });
+    document.querySelectorAll('.page-indicator .dot').forEach(dot => {
+      dot.addEventListener('click', () => slideToPage(dot.closest('.page').id === 'page1' ? 0 : 1));
+    });
+
+     //声呐圈补丁包
+         // ========== 声呐圈 · 聊天系统 ==========
+    const chatPanel = document.getElementById('chatPanel');
+    const contactListView = document.getElementById('contactListView');
+    const chatDetailView = document.getElementById('chatDetailView');
+    const contactList = document.getElementById('contactList');
+    const closeChatPanelBtn = document.getElementById('closeChatPanelBtn');
+    const backToContactsBtn = document.getElementById('backToContactsBtn');
+    const chatDetailName = document.getElementById('chatDetailName');
+    const chatDetailAvatar = document.getElementById('chatDetailAvatar');
+    const chatMoodDisplay = document.getElementById('chatMoodDisplay');
+    const chatMessages = document.getElementById('chatMessages');
+    const messageInput = document.getElementById('messageInput');
+    const sendMessageBtn = document.getElementById('sendMessageBtn');
+    const aiReplyBtn = document.getElementById('aiReplyBtn');
+    const toggleExtrasBtn = document.getElementById('toggleExtrasBtn');
+    const extrasPanel = document.getElementById('extrasPanel');
+    const moodDetailCard = document.getElementById('moodDetailCard');
+    const generateThoughtBtn = document.getElementById('generateThoughtBtn');
+    const innerThoughtDisplay = document.getElementById('innerThoughtDisplay');
+    const themePanel = document.getElementById('themePanel');
+    const openThemeDetailBtn = document.getElementById('openThemeDetailBtn');
+    const closeThemePanelBtn = document.getElementById('closeThemePanelBtn');
+    const selectProfileModal = document.getElementById('selectProfileModal');
+    const profileOptionsList = document.getElementById('profileOptionsList');
+    const confirmProfileBtn = document.getElementById('confirmProfileBtn');
+    const moodHistoryPanel = document.getElementById('moodHistoryPanel');
+    const moodHistoryList = document.getElementById('moodHistoryList');
+    const historyRoleName = document.getElementById('historyRoleName');
+    const openMoodHistoryBtn = document.getElementById('openMoodHistoryBtn');
+    const closeHistoryPanelBtn = document.getElementById('closeHistoryPanelBtn');
+    const chatBgUpload = document.getElementById('chatBgUpload');
+    const clearChatBgBtn = document.getElementById('clearChatBgBtn');
+
+    let currentUserProfile = null;          // 当前选中的“我的档案”分身
+    let currentChatRole = null;            // 当前正在聊天的TA角色
+    let chatHistory = [];                  // 聊天记录 { sender, content, timestamp }
+    let pendingAiReply = false;
+    let messageCountSinceLastMoodUpdate = 0;
+    let currentMood = { emoji: '🌊', text: '静静聆听' };
+    let currentStats = { love: 60, jealous: 20, angry: 10 };
+    let innerThought = '';
+
+    // 打开聊天面板主入口
+    function openChatPanel() {
+      loadProfilesFromStorage();
+      if (myProfiles.length === 0) {
+        alert('🧜 请先在“深潜档案”中创建你的分身人设');
+        return;
+      }
+      if (myProfiles.length === 1) {
+        selectProfileAndEnter(myProfiles[0]);
+      } else {
+        showProfileSelectModal();
+      }
+    }
+
+    function showProfileSelectModal() {
+      let html = '';
+      myProfiles.forEach((p, idx) => {
+        const avatarStyle = (p.avatar && p.avatar.startsWith('data:')) ? `background-image: url("${p.avatar}"); background-size: cover;` : '';
+        html += `<div class="profile-option" data-profile-index="${idx}">
+          <div class="profile-option-avatar" style="${avatarStyle}">${!p.avatar || !p.avatar.startsWith('data:') ? (p.avatar || '🧜') : ''}</div>
+          <span class="profile-option-name">${p.name || '未命名'}</span>
+        </div>`;
+      });
+      profileOptionsList.innerHTML = html;
+      profileOptionsList.querySelectorAll('.profile-option').forEach(el => {
+        el.addEventListener('click', () => {
+          profileOptionsList.querySelectorAll('.profile-option').forEach(o => o.classList.remove('selected'));
+          el.classList.add('selected');
+        });
+      });
+      selectProfileModal.classList.add('show');
+    }
+
+    confirmProfileBtn.addEventListener('click', () => {
+      const selected = profileOptionsList.querySelector('.profile-option.selected');
+      if (!selected) { alert('请选择一个分身'); return; }
+      const idx = selected.dataset.profileIndex;
+      selectProfileAndEnter(myProfiles[idx]);
+    });
+
+    function selectProfileAndEnter(profile) {
+      // 重新从localStorage加载最新的档案数据，确保内存与存储同步
+      loadProfilesFromStorage();
+      const latestProfile = myProfiles.find(p => p.id === profile.id) || profile;
+      currentUserProfile = latestProfile;
+      selectProfileModal.classList.remove('show');
+      chatPanel.classList.add('show');
+      renderContactList();
+    }
+
+    function renderContactList() {
+      const linkedTaProfiles = taProfiles.filter(t => t.linkedUser == currentUserProfile.id);
+      if (linkedTaProfiles.length === 0) {
+        contactList.innerHTML = `<div style="padding: 20px; text-align: center; color: #1a6f8f;">🌊 还没有关联的角色，请去“TA的档案”关联此分身</div>`;
+        return;
+      }
+      let html = '';
+      linkedTaProfiles.forEach(ta => {
+        const avatarStyle = (ta.avatar && ta.avatar.startsWith('data:')) ? `background-image: url("${ta.avatar}"); background-size: cover;` : '';
+        html += `<div class="contact-item" data-ta-id="${ta.id}">
+          <div class="contact-avatar" style="${avatarStyle}">${!ta.avatar || !ta.avatar.startsWith('data:') ? (ta.avatar || '🌊') : ''}</div>
+          <div class="contact-info"><div class="contact-name">${ta.name || '未命名'}</div><div class="contact-lastmsg">点击开始对话</div></div>
+        </div>`;
+      });
+      contactList.innerHTML = html;
+      contactList.querySelectorAll('.contact-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const taId = el.dataset.taId;
+          const ta = taProfiles.find(t => t.id == taId);
+          if (ta) openChatDetail(ta);
+        });
+      });
+    }
+
+function openChatDetail(ta) {
+  // 确保使用最新的ta数据，从localStorage同步
+  const latestTa = taProfiles.find(t => t.id === ta.id) || ta;
+  currentChatRole = latestTa;
+  chatDetailName.textContent = latestTa.name || '未命名';
+  const avatar = latestTa.avatar;
+  if (avatar && avatar.startsWith('data:')) {
+    chatDetailAvatar.style.backgroundImage = `url("${avatar}")`;
+    chatDetailAvatar.style.backgroundSize = 'cover';
+    chatDetailAvatar.style.backgroundPosition = 'center';
+    chatDetailAvatar.textContent = '';
+  } else {
+    chatDetailAvatar.style.backgroundImage = '';
+    chatDetailAvatar.textContent = avatar || '🌊';
+  }
+  updateMoodDisplay();
+  loadChatHistory();
+  
+  // 加载聊天背景（优先角色独立背景，其次全局背景）
+  const savedRoleBg = localStorage.getItem(`chat_bg_${currentUserProfile.id}_${currentChatRole.id}`);
+  const savedGlobalBg = localStorage.getItem('deepsea_chat_bg');
+  const bgToUse = savedRoleBg || savedGlobalBg;
+  if (bgToUse) {
+    chatMessages.style.backgroundImage = `url("${bgToUse}")`;
+    chatMessages.style.backgroundSize = 'cover';
+    chatMessages.style.backgroundPosition = 'center';
+  } else {
+    chatMessages.style.backgroundImage = '';
+    chatMessages.style.background = 'linear-gradient(145deg, #c6e9ff, #d9f0ff)';
+  }
+  
+  contactListView.style.display = 'none';
+  chatDetailView.style.display = 'flex';
+}
+
+    function updateMoodDisplay() {
+      chatMoodDisplay.textContent = `${currentMood.emoji} ${currentMood.text}`;
+    }
+
+    function loadChatHistory() {
+      const key = `chat_${currentUserProfile.id}_${currentChatRole.id}`;
+      const saved = localStorage.getItem(key);
+      chatHistory = saved ? JSON.parse(saved) : [];
+      renderMessages();
+    }
+
+    function saveChatHistory() {
+      const key = `chat_${currentUserProfile.id}_${currentChatRole.id}`;
+      localStorage.setItem(key, JSON.stringify(chatHistory));
+    }
+
+   function renderMessages() {
+  let html = '';
+  chatHistory.forEach(msg => {
+    const isSelf = msg.sender === 'user';
+    const avatar = isSelf ? (currentUserProfile.avatar || '🧜') : (currentChatRole.avatar || '🌊');
+    const avatarStyle = (avatar && avatar.startsWith('data:')) ? `background-image: url("${avatar}"); background-size: cover;` : '';
+    const timeStr = new Date(msg.timestamp).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    
+    html += `<div class="message-row ${isSelf ? 'self' : ''}">
+      <div class="message-avatar" style="${avatarStyle}">${!avatar || !avatar.startsWith('data:') ? avatar : ''}</div>
+      <div style="display: flex; flex-direction: column; ${isSelf ? 'align-items: flex-end;' : 'align-items: flex-start;'}">
+        <div class="message-bubble ${isSelf ? 'self-bubble' : ''}">${msg.content}</div>
+        <div style="font-size: 10px; color: #1a6f8f; margin-top: 4px; opacity: 0.7;">${timeStr}</div>
+      </div>
+    </div>`;
+  });
+  chatMessages.innerHTML = html;
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+    function sendMessage(content, sender = 'user') {
+      if (!content.trim()) return;
+      const msg = { sender, content: content.trim(), timestamp: Date.now() };
+      chatHistory.push(msg);
+      renderMessages();
+      saveChatHistory();
+      messageCountSinceLastMoodUpdate++;
+      if (messageCountSinceLastMoodUpdate >= 10 && sender === 'user') {
+        messageCountSinceLastMoodUpdate = 0;
+        autoUpdateMoodWithToken();
+      }
+      if (sender === 'user') messageInput.value = '';
+    }
+
+async function simulateAiReply() {
+  if (pendingAiReply) return;
+  
+  const apiCfg = window.apiConfig;
+  if (!apiCfg.url || !apiCfg.key) {
+    alert('⚓ 请先在“锚点”中配置 API');
+    return;
+  }
+  if (!currentChatRole) {
+    alert('🌊 请先选择一个角色开始对话');
+    return;
+  }
+  
+  pendingAiReply = true;
+  
+  try {
+    const taProfile = currentChatRole;
+    const userName = currentUserProfile?.name || '用户';
+    const userPersona = currentUserProfile?.extra || '';
+    const now = new Date();
+    const timeContext = `现在是${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${now.getHours()}:${now.getMinutes()}，星期${['日','一','二','三','四','五','六'][now.getDay()]}`;
+    
+    // 获取记忆海摘要
+    let memoryContext = '';
+    if (currentUserProfile && currentChatRole) {
+      const memoryKey = `memory_${currentUserProfile.id}_${currentChatRole.id}`;
+      const memData = localStorage.getItem(memoryKey);
+      if (memData) {
+        try {
+          const mem = JSON.parse(memData);
+          const memos = mem.memos || [];
+          if (memos.length > 0) {
+            const recentMemos = memos.slice(-3).map(m => `${m.date} ${m.place}: ${m.event}`).join('；');
+            memoryContext = `你们之间的重要回忆：${recentMemos}`;
+          }
+        } catch(e) {}
+      }
+    }
+    
+    let systemPrompt = `你是${taProfile.name}，${taProfile.gender || '性别不详'}，${taProfile.age ? taProfile.age + '岁' : ''}。\n`;
+    systemPrompt += `世界观背景：${taProfile.world || '现代'}\n`;
+    systemPrompt += `人设：${taProfile.persona || '暂无'}\n`;
+    systemPrompt += `说话方式示例：${taProfile.speechExamples || '自然回答'}\n`;
+    systemPrompt += `初始好感度：${taProfile.initFavor || '50'}\n`;
+    systemPrompt += `${timeContext}\n`;
+    if (memoryContext) systemPrompt += `${memoryContext}\n`;
+    systemPrompt += `你正在与${userName}对话。${userName}的人设补充：${userPersona}\n`;
+    systemPrompt += `\n请根据以上设定和当前时间、记忆，用符合角色性格的语气回复用户。你可以连续说1到10句话，模拟真实对话的节奏。请将回复内容作为一个整体输出，可以分段，但不要包含任何前缀或说明。`;
+
+    const recentMessages = chatHistory.slice(-15).map(m => ({
+      role: m.sender === 'user' ? 'user' : 'assistant',
+      content: m.content
+    }));
+    
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      ...recentMessages
+    ];
+    
+    const response = await fetch(apiCfg.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiCfg.key}`
+      },
+      body: JSON.stringify({
+        model: apiCfg.model,
+        messages: messages,
+        temperature: apiCfg.temperature || 1.0,
+        max_tokens: 600  // 增加 token 数以支持多条回复
+      })
+    });
+    
+    if (!response.ok) throw new Error(`API 错误 ${response.status}`);
+    
+    const data = await response.json();
+    const reply = data.choices?.[0]?.message?.content 
+           || data.choices?.[0]?.text 
+           || data.content?.[0]?.text 
+           || '🌊 ...（声呐未捕捉到回音）';
+    
+    // 将长回复按句号/换行拆分，逐条发送（模拟多轮）
+    const sentences = reply.split(/(?<=[。！？\n])/g).filter(s => s.trim().length > 0);
+    const maxMessages = Math.min(sentences.length, 10);
+    for (let i = 0; i < maxMessages; i++) {
+      sendMessage(sentences[i].trim(), 'ta');
+      // 每条之间加一点延迟，让UI看起来更自然
+      await new Promise(resolve => setTimeout(resolve, 400));
+    }
+    
+    // 更新好感度
+    const favor = parseInt(currentChatRole.initFavor) || 50;
+    currentChatRole.initFavor = String(Math.min(100, favor + 1));
+    const idx = taProfiles.findIndex(t => t.id === currentChatRole.id);
+    if (idx !== -1) taProfiles[idx] = currentChatRole;
+    saveTaProfiles();
+    
+  } catch (error) {
+    console.error('AI 回复失败:', error);
+    alert(`🌊 声呐未收到回音\n${error.message}`);
+  } finally {
+    pendingAiReply = false;
+  }
+}
+
+async function autoUpdateMoodWithToken() {
+  console.log('💭 自动更新心声被触发');
+  
+  const apiCfg = window.apiConfig;
+  if (!apiCfg.url || !apiCfg.key) {
+    console.warn('❌ 未配置 API，无法更新心声');
+    return;
+  }
+  if (!currentChatRole) {
+    console.warn('❌ 无当前聊天角色');
+    return;
+  }
+  
+  try {
+    const recentMessages = chatHistory.slice(-10);
+    if (recentMessages.length < 2) {
+      console.log('对话太少，暂不生成心声');
+      return;
+    }
+    
+    const conversationText = recentMessages.map(m => 
+      `${m.sender === 'user' ? currentUserProfile?.name || '用户' : currentChatRole.name}：${m.content}`
+    ).join('\n');
+    
+    const systemPrompt = `你是一个角色情绪分析助手。根据以下对话内容，分析角色${currentChatRole.name}当前的心理状态。
+输出格式必须是严格的JSON，包含以下字段：
+{
+  "moodEmoji": "一个emoji表情",
+  "moodText": "简短心情描述，10字以内",
+  "loveChange": -10 到 10 的整数，
+  "jealousChange": -10 到 10 的整数，
+  "angryChange": -10 到 10 的整数，
+  "innerThought": "角色内心独白，50字以内"
+}
+只输出JSON，不要任何其他文字。`;
+    
+    const userMessage = `角色人设：${currentChatRole.persona || '无'}\n初始好感度：${currentChatRole.initFavor || '50'}\n\n最近对话：\n${conversationText}`;
+    
+    console.log('📤 发送心声 API 请求...');
+    const response = await fetch(apiCfg.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiCfg.key}`
+      },
+      body: JSON.stringify({
+        model: apiCfg.model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userMessage }
+        ],
+        temperature: 0.7,
+        max_tokens: 150
+      })
+    });
+    
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`API 错误 ${response.status}: ${errText}`);
+    }
+    
+    const data = await response.json();
+    console.log('📥 心声 API 返回:', data);
+    
+    const aiOutput = data.choices?.[0]?.message?.content || data.choices?.[0]?.text || '';
+    if (!aiOutput) throw new Error('API 返回内容为空');
+    
+    let result;
+    try {
+      const jsonStr = aiOutput.replace(/```json\n?|\n?```/g, '').trim();
+      result = JSON.parse(jsonStr);
+    } catch (e) {
+      console.warn('AI 返回非 JSON 格式，使用降级', aiOutput);
+      result = {
+        moodEmoji: '😶',
+        moodText: '欲言又止',
+        loveChange: 0,
+        jealousChange: 0,
+        angryChange: 0,
+        innerThought: aiOutput.substring(0, 50) || '...'
+      };
+    }
+    
+    currentMood = { 
+      emoji: result.moodEmoji || '🌊', 
+      text: result.moodText || '...' 
+    };
+    updateMoodDisplay();
+    
+    const loveChange = parseInt(result.loveChange) || 0;
+    const jealousChange = parseInt(result.jealousChange) || 0;
+    const angryChange = parseInt(result.angryChange) || 0;
+    
+    currentStats.love = Math.min(100, Math.max(0, currentStats.love + loveChange));
+    currentStats.jealous = Math.min(100, Math.max(0, currentStats.jealous + jealousChange));
+    currentStats.angry = Math.min(100, Math.max(0, currentStats.angry + angryChange));
+    
+    innerThought = result.innerThought || '...';
+    
+    if (currentChatRole) {
+      currentChatRole.initFavor = String(currentStats.love);
+      if (!currentChatRole.moodHistory) currentChatRole.moodHistory = [];
+      currentChatRole.moodHistory.push({
+        time: new Date().toLocaleString('zh-CN', { hour12: false }),
+        moodEmoji: currentMood.emoji,
+        moodText: currentMood.text,
+        innerThought: innerThought,
+        love: currentStats.love,
+        jealous: currentStats.jealous,
+        angry: currentStats.angry
+      });
+      saveTaProfiles();
+    }
+    
+    console.log('✅ 心声更新成功', result);
+    
+  } catch (error) {
+    console.error('自动更新心声失败:', error);
+    const moods = [
+      { emoji: '😊', text: '心情不错' }, { emoji: '🤔', text: '若有所思' }, { emoji: '😌', text: '很放松' },
+      { emoji: '🌟', text: '充满期待' }, { emoji: '🌧️', text: '有点忧郁' }
+    ];
+    currentMood = moods[Math.floor(Math.random() * moods.length)];
+    updateMoodDisplay();
+    currentStats.love = Math.min(100, currentStats.love + Math.floor(Math.random()*5));
+    currentStats.jealous = Math.min(100, currentStats.jealous + Math.floor(Math.random()*3));
+    currentStats.angry = Math.min(100, currentStats.angry + Math.floor(Math.random()*3));
+  }
+}
+
+// 确保后面紧跟的是 sendMessageBtn.addEventListener...
+ 
+
+
+
+    sendMessageBtn.addEventListener('click', () => sendMessage(messageInput.value));
+    messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(messageInput.value); });
+    aiReplyBtn.addEventListener('click', simulateAiReply);
+
+    toggleExtrasBtn.addEventListener('click', () => extrasPanel.classList.toggle('show'));
+
+    document.querySelectorAll('[data-extra]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const type = btn.dataset.extra;
+        if (type === 'photo') sendMessage('[图片] 阳光下的海滩', 'user');
+        else if (type === 'location') sendMessage('[定位] 珊瑚公园 · 距离你200米', 'user');
+        else if (type === 'redpacket') {
+          if (confirm('发送红包？')) sendMessage('[红包] 恭喜发财，大吉大利', 'user');
+        }
+        else if (type === 'gift') sendMessage('[礼物] 贝壳项链', 'user');
+        extrasPanel.classList.remove('show');
+      });
+    });
+
+    chatMoodDisplay.addEventListener('click', () => {
+      document.getElementById('loveFill').style.width = currentStats.love + '%';
+      document.getElementById('jealousFill').style.width = currentStats.jealous + '%';
+      document.getElementById('angryFill').style.width = currentStats.angry + '%';
+      innerThoughtDisplay.textContent = innerThought || '点击下方小海螺，聆听深海心声...';
+      moodDetailCard.classList.add('show');
+    });
+
+    generateThoughtBtn.addEventListener('click', () => {
+      const thoughts = ['他今天好像有点心不在焉……', '喜欢和他待在一起。', '希望他能多陪陪我。', '海风很舒服。', '他在想什么呢？'];
+      innerThought = thoughts[Math.floor(Math.random() * thoughts.length)];
+      innerThoughtDisplay.textContent = innerThought;
+      alert('🐚 消耗1 Token，心声已更新');
+    });
+
+    moodDetailCard.addEventListener('click', (e) => {
+      if (e.target === moodDetailCard || e.target.classList.contains('mood-detail-card')) moodDetailCard.classList.remove('show');
+    });
+          document.getElementById('closeMoodCardBtn').addEventListener('click', () => {
+          moodDetailCard.classList.remove('show');
+          });
+
+    openThemeDetailBtn.addEventListener('click', () => themePanel.classList.add('show'));
+    closeThemePanelBtn.addEventListener('click', () => themePanel.classList.remove('show'));
+    
+    // ===== 聊天背景本地上传功能 =====
+  
+    const chatBgLabel = document.querySelector('label[for="chatBgUpload"]');
+
+    if (chatBgLabel) {
+      chatBgLabel.addEventListener('click', () => {
+        chatBgUpload.click();
+      });
+    }
+
+    if (chatBgUpload) {
+      chatBgUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const bgUrl = ev.target.result;
+          chatMessages.style.backgroundImage = `url("${bgUrl}")`;
+          chatMessages.style.backgroundSize = 'cover';
+          chatMessages.style.backgroundPosition = 'center';
+          localStorage.setItem('deepsea_chat_bg', bgUrl);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (clearChatBgBtn) {
+      clearChatBgBtn.addEventListener('click', () => {
+        chatMessages.style.backgroundImage = '';
+        chatMessages.style.background = 'linear-gradient(145deg, #c6e9ff, #d9f0ff)';
+        localStorage.removeItem('deepsea_chat_bg');
+      });
+    }
+
+    // 启动时加载已保存的聊天背景
+    const savedChatBg = localStorage.getItem('deepsea_chat_bg');
+    if (savedChatBg && chatMessages) {
+      chatMessages.style.backgroundImage = `url("${savedChatBg}")`;
+      chatMessages.style.backgroundSize = 'cover';
+      chatMessages.style.backgroundPosition = 'center';
+    }
+    // 打开历史心声面板
+openMoodHistoryBtn?.addEventListener('click', () => {
+  if (!currentChatRole) {
+    alert('请先选择一个角色');
+    return;
+  }
+  historyRoleName.textContent = currentChatRole.name || '角色';
+  renderMoodHistory();
+  moodHistoryPanel.classList.add('show');
+});
+
+// 关闭历史心声面板
+closeHistoryPanelBtn?.addEventListener('click', () => {
+  moodHistoryPanel.classList.remove('show');
+});
+
+// 渲染历史心声列表
+function renderMoodHistory() {
+  if (!moodHistoryList) return;
+  const history = currentChatRole?.moodHistory || [];
+  if (history.length === 0) {
+    moodHistoryList.innerHTML = `<div class="history-empty">🌊 还没有心声记录，多聊几句后再来看看吧</div>`;
+    return;
+  }
+  const reversed = [...history].reverse();
+  let html = '';
+  reversed.forEach(item => {
+    html += `
+      <div class="history-item">
+        <div class="history-time">🕐 ${item.time}</div>
+        <div class="history-mood">${item.moodEmoji} ${item.moodText}</div>
+        <div class="history-thought">“${item.innerThought}”</div>
+        <div class="history-stats">
+          <span>❤️ ${item.love}</span>
+          <span>💢 ${item.jealous}</span>
+          <span>😤 ${item.angry}</span>
+        </div>
+      </div>
+    `;
+  });
+  moodHistoryList.innerHTML = html;
+}
+
+    document.querySelectorAll('[data-bg]').forEach(el => {
+      el.addEventListener('click', () => {
+        const bg = el.dataset.bg;
+        const bgMap = {
+          default: 'linear-gradient(145deg, #c6e9ff, #d9f0ff)',
+          ocean: 'radial-gradient(circle at 20% 30%, #0a3a5c, #042436)',
+          sunset: 'linear-gradient(145deg, #ffb6c1, #b0e0e6)',
+          shell: 'url(\'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3Crect width="100%25" height="100%25" fill="%23e6f3ff"/%3E%3Ccircle cx="30%25" cy="30%25" r="30%25" fill="%23ffffff50"/%3E%3C/svg%3E\')'
+        };
+        chatMessages.style.background = bgMap[bg] || bgMap.default;
+      });
+    });
+
+// 角色气泡颜色（对方）
+// 聊天背景本地上传
+const uploadChatBgBtn = document.getElementById('uploadChatBgBtn');
+const chatBgUploadInput = document.getElementById('chatBgUploadInput');
+if (uploadChatBgBtn && chatBgUploadInput) {
+  uploadChatBgBtn.addEventListener('click', () => chatBgUploadInput.click());
+  chatBgUploadInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const bgUrl = ev.target.result;
+      chatMessages.style.backgroundImage = `url("${bgUrl}")`;
+      chatMessages.style.backgroundSize = 'cover';
+      chatMessages.style.backgroundPosition = 'center';
+      // 可选保存到 localStorage
+      localStorage.setItem(`chat_bg_${currentUserProfile?.id}_${currentChatRole?.id}`, bgUrl);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+document.querySelectorAll('[data-ta-bubble]').forEach(el => {
+  el.addEventListener('click', () => {
+    const color = el.dataset.taBubble;
+    const colorMap = { 
+      default: 'rgba(255,255,255,0.6)', 
+      pink: 'rgba(255,200,220,0.7)', 
+      mint: 'rgba(180,230,210,0.7)', 
+      lavender: 'rgba(210,190,240,0.7)',
+      coral: '#ff7f50',
+      sky: '#87ceeb',
+      lilac: '#c8a2c8'
+    };
+    document.querySelectorAll('.message-bubble:not(.self-bubble)').forEach(b => b.style.backgroundColor = colorMap[color] || colorMap.default);
+  });
+});
+// 角色气泡描边
+document.querySelectorAll('[data-ta-border]').forEach(el => {
+  el.addEventListener('click', () => {
+    const border = el.dataset.taBorder;
+    const borderMap = { white: 'white', blue: '#7fc9e6', gold: '#ffd700' };
+    document.querySelectorAll('.message-bubble:not(.self-bubble)').forEach(b => b.style.borderColor = borderMap[border] || 'white');
+  });
+});
+// 我的气泡颜色
+document.querySelectorAll('[data-self-bubble]').forEach(el => {
+  el.addEventListener('click', () => {
+    const color = el.dataset.selfBubble;
+    const colorMap = { 
+      default: '#b3e4ff', 
+      green: '#c0e8d5', 
+      peach: '#ffd8cc', 
+      purple: '#d9c9ff',
+      coral: '#ff7f50',
+      sky: '#87ceeb',
+      lilac: '#c8a2c8'
+    };
+    document.querySelectorAll('.message-bubble.self-bubble').forEach(b => b.style.backgroundColor = colorMap[color] || colorMap.default);
+  });
+});
+// 我的气泡描边
+document.querySelectorAll('[data-self-border]').forEach(el => {
+  el.addEventListener('click', () => {
+    const border = el.dataset.selfBorder;
+    const borderMap = { white: 'white', blue: '#7fc9e6', gold: '#ffd700' };
+    document.querySelectorAll('.message-bubble.self-bubble').forEach(b => b.style.borderColor = borderMap[border] || 'white');
+  });
+});
+
+    closeChatPanelBtn.addEventListener('click', () => {
+      chatPanel.classList.remove('show');
+      contactListView.style.display = 'flex';
+      chatDetailView.style.display = 'none';
+    });
+
+    backToContactsBtn.addEventListener('click', () => {
+      // 返回联系人列表时，重新加载档案数据并刷新列表
+      loadProfilesFromStorage();
+      if (currentUserProfile) {
+        const updatedUser = myProfiles.find(p => p.id === currentUserProfile.id);
+        if (updatedUser) currentUserProfile = updatedUser;
+      }
+      renderContactList();
+      chatDetailView.style.display = 'none';
+      contactListView.style.display = 'flex';
+    });
+
+    selectProfileModal.addEventListener('click', (e) => {
+      if (e.target === selectProfileModal) selectProfileModal.classList.remove('show');
+    });
+
+
+
+
+
+
+
+
+    // 启动
+    renderApps(); initNavigation(); slideToPage(0); loadProfilesFromStorage();
+
+    // 对海笺事件绑定
+    closeDiaryBtn.addEventListener('click', () => diaryPanel.classList.remove('show'));
+    myDiaryCard.addEventListener('click', openMyDiaryList);
+    taDiaryCard.addEventListener('click', openTaSelectForDiary);
+
+    backFromMyDiaryBtn.addEventListener('click', () => {
+      myDiaryListPanel.classList.remove('show');
+      diaryPanel.classList.add('show');
+    });
+    addMyDiaryBtn.addEventListener('click', () => openMyDiaryEditor());
+
+    backFromMyEditBtn.addEventListener('click', () => {
+      myDiaryEditPanel.classList.remove('show');
+      myDiaryListPanel.classList.add('show');
+    });
+    saveMyDiaryBtn.addEventListener('click', saveMyDiary);
+    aiGenerateMyDiaryBtn.addEventListener('click', aiGenerateMyDiary);
+
+    backFromTaSelectBtn.addEventListener('click', () => {
+      taSelectPanel.classList.remove('show');
+      diaryPanel.classList.add('show');
+    });
+
+    backFromTaListBtn.addEventListener('click', () => {
+      taDiaryListPanel.classList.remove('show');
+      taSelectPanel.classList.add('show');
+    });
+    generateTaDiaryBtn.addEventListener('click', aiGenerateTaDiary);
+
+    backFromTaDetailBtn.addEventListener('click', () => {
+      taDiaryDetailPanel.classList.remove('show');
+      taDiaryListPanel.classList.add('show');
+    });
+    regenerateTaDiaryBtn.addEventListener('click', async () => {
+      // 重新生成当前查看的日记
+      if (!currentTaForDiary) return;
+      const date = taDiaryDate.textContent;
+      await aiGenerateTaDiary(); // 会覆盖当日
+      openTaDiaryDetail(date); // 刷新显示
+    });
+
+// ---------- 悬浮贝壳返回键（可拖动，始终可见）----------
+const floatBtn = document.getElementById('floatingBackBtn');
+let isDragging = false;
+let startX, startY, startLeft, startTop;
+
+// 初始化位置（确保在可视区内）
+function initFloatBtnPosition() {
+  if (!floatBtn) return;
+  const savedPos = localStorage.getItem('floatBtnPos');
+  if (savedPos) {
+    try {
+      const pos = JSON.parse(savedPos);
+      floatBtn.style.left = pos.left + 'px';
+      floatBtn.style.top = pos.top + 'px';
+      floatBtn.style.right = 'auto';
+      floatBtn.style.bottom = 'auto';
+      return;
+    } catch(e) {}
+  }
+  // 默认位置：右下角
+  floatBtn.style.right = '16px';
+  floatBtn.style.bottom = '120px';
+  floatBtn.style.left = 'auto';
+  floatBtn.style.top = 'auto';
+}
+initFloatBtnPosition();
+
+floatBtn.addEventListener('touchstart', (e) => {
+  const touch = e.touches[0];
+  startX = touch.clientX;
+  startY = touch.clientY;
+  const rect = floatBtn.getBoundingClientRect();
+  startLeft = rect.left;
+  startTop = rect.top;
+  isDragging = true;
+  floatBtn.style.cursor = 'grabbing';
+}, { passive: false });
+
+floatBtn.addEventListener('touchmove', (e) => {
+  if (!isDragging) return;
+  const touch = e.touches[0];
+  const dx = touch.clientX - startX;
+  const dy = touch.clientY - startY;
+  let newLeft = startLeft + dx;
+  let newTop = startTop + dy;
+  
+  // 边界限制（考虑安全区）
+  const maxX = window.innerWidth - floatBtn.offsetWidth - 8;
+  const maxY = window.innerHeight - floatBtn.offsetHeight - 8;
+  newLeft = Math.min(Math.max(newLeft, 8), maxX);
+  newTop = Math.min(Math.max(newTop, 8), maxY);
+  
+  floatBtn.style.left = newLeft + 'px';
+  floatBtn.style.top = newTop + 'px';
+  floatBtn.style.right = 'auto';
+  floatBtn.style.bottom = 'auto';
+  e.preventDefault();
+}, { passive: false });
+
+floatBtn.addEventListener('touchend', (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+  floatBtn.style.cursor = 'grab';
+  
+  const rect = floatBtn.getBoundingClientRect();
+  localStorage.setItem('floatBtnPos', JSON.stringify({ left: rect.left, top: rect.top }));
+  
+  const touch = e.changedTouches[0];
+  const dx = touch.clientX - startX;
+  const dy = touch.clientY - startY;
+  // 移动距离小于 20px 视为点击
+  if (Math.abs(dx) < 20 && Math.abs(dy) < 20) {
+    handleFloatingBack();
+  }
+});
+
+function handleFloatingBack() {
+  console.log('🐚 悬浮按钮点击触发');
+  
+  // 1. 心声卡片
+  if (moodDetailCard && moodDetailCard.classList.contains('show')) {
+    console.log('关闭心声卡片');
+    moodDetailCard.classList.remove('show');
+    return;
+  }
+  // 1.5 历史心声面板
+if (moodHistoryPanel && moodHistoryPanel.classList.contains('show')) {
+  console.log('关闭历史心声面板');
+  moodHistoryPanel.classList.remove('show');
+  return;
+}
+  // 2. 主题面板
+  if (themePanel && themePanel.classList.contains('show')) {
+    console.log('关闭主题面板');
+    themePanel.classList.remove('show');
+    return;
+  }
+  // 3. 扩展面板
+  if (extrasPanel && extrasPanel.classList.contains('show')) {
+    console.log('关闭扩展面板');
+    extrasPanel.classList.remove('show');
+    return;
+  }
+  // 4. 选择分身弹窗
+  if (selectProfileModal && selectProfileModal.classList.contains('show')) {
+    console.log('关闭分身弹窗');
+    selectProfileModal.classList.remove('show');
+    return;
+  }
+  // 5. 聊天详情页（正在与角色对话）
+  if (chatDetailView && chatDetailView.style.display === 'flex') {
+    console.log('返回联系人列表');
+    const backBtn = document.getElementById('backToContactsBtn');
+    if (backBtn) backBtn.click();
+    else if (backToContactsBtn) backToContactsBtn.click();
+    return;
+  }
+  // 6. 聊天联系人列表（声呐圈主面板）
+  if (chatPanel && chatPanel.classList.contains('show')) {
+    console.log('关闭声呐圈面板');
+    const closeBtn = document.getElementById('closeChatPanelBtn');
+    if (closeBtn) closeBtn.click();
+    else if (closeChatPanelBtn) closeChatPanelBtn.click();
+    return;
+  }
+  // 7. 记忆海面板
+  if (memoryPanel && memoryPanel.classList.contains('show')) {
+    console.log('关闭记忆海面板');
+    closeMemoryPanel();
+    return;
+  }
+  // 7.5 记忆详情面板
+  if (memoryDetailPanel && memoryDetailPanel.classList.contains('show')) {
+    console.log('返回记忆海列表');
+    backToMemoryBtn.click();
+    return;
+  }
+
+  // 浮标钟完成面板
+  if (focusCompletePanel && focusCompletePanel.classList.contains('show')) {
+    focusCompletePanel.classList.remove('show');
+    focusPanel.classList.add('show');
+    return;
+  }
+  // 浮标钟计时面板
+  if (focusTimerPanel && focusTimerPanel.classList.contains('show')) {
+    if (confirm('放弃本次专注记录？')) {
+      clearInterval(focusTimer);
+      focusTimerPanel.classList.remove('show');
+      focusPanel.classList.add('show');
+    }
+    return;
+  }
+  // 浮标钟主面板
+  if (focusPanel && focusPanel.classList.contains('show')) {
+    focusPanel.classList.remove('show');
+    return;
+  }
+
+  // ===== 对海笺相关面板 =====
+  // 我的日记编辑页
+  if (myDiaryEditPanel && myDiaryEditPanel.classList.contains('show')) {
+    myDiaryEditPanel.classList.remove('show');
+    myDiaryListPanel.classList.add('show');
+    return;
+  }
+  // TA日记详情页
+  if (taDiaryDetailPanel && taDiaryDetailPanel.classList.contains('show')) {
+    taDiaryDetailPanel.classList.remove('show');
+    taDiaryListPanel.classList.add('show');
+    return;
+  }
+  // TA日记列表页
+  if (taDiaryListPanel && taDiaryListPanel.classList.contains('show')) {
+    taDiaryListPanel.classList.remove('show');
+    taSelectPanel.classList.add('show');
+    return;
+  }
+  // TA选择角色页
+  if (taSelectPanel && taSelectPanel.classList.contains('show')) {
+    taSelectPanel.classList.remove('show');
+    diaryPanel.classList.add('show');
+    return;
+  }
+  // 我的日记列表页
+  if (myDiaryListPanel && myDiaryListPanel.classList.contains('show')) {
+    myDiaryListPanel.classList.remove('show');
+    diaryPanel.classList.add('show');
+    return;
+  }
+  // 对海笺主面板
+  if (diaryPanel && diaryPanel.classList.contains('show')) {
+    diaryPanel.classList.remove('show');
+    return;
+  }
+
+  // 7.8 深潜档案面板
+  if (profilePanel && profilePanel.classList.contains('show')) {
+    console.log('关闭深潜档案面板');
+    if (typeof closeProfilePanel === 'function') closeProfilePanel();
+    else profilePanel.classList.remove('show');
+    return;
+  }
+
+  // 8. 锚点设置面板
+  if (settingsPanel && settingsPanel.classList.contains('show')) {
+    console.log('关闭设置面板');
+    if (typeof closeSettingsPanel === 'function') closeSettingsPanel();
+    else settingsPanel.classList.remove('show');
+    return;
+  }
+  // 9. 详情浮层（制作中卡片）
+  if (overlay && overlay.classList.contains('show')) {
+    console.log('关闭详情浮层');
+    if (typeof hideDetailCard === 'function') hideDetailCard();
+    else overlay.classList.remove('show');
+    return;
+  }
+  console.log('没有可关闭的面板');
+}
+
+
+
+
+  })();
+</script>
+</body>
+</html>
